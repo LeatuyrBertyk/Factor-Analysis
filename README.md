@@ -1,4 +1,4 @@
-# Expectation-Maximization in Factor Analysis {#sec-overview}
+# Expectation-Maximization in Factor Analysis
 
 > A self mathematical report and Python implementation of the classical **Orthogonal Factor Model**, featuring Maximum Likelihood Estimation (MLE) via the Expectation-Maximization (EM) algorithm, Principal Component factor extraction, Kaiser-normalized Varimax rotation, Thomson and Bartlett factor scoring, and statistical diagnostics.
 
@@ -6,7 +6,7 @@ The full theoretical treatment, including explicit derivations of the E-step pos
 
 ![Schematic of the Orthogonal Factor Model and the EM estimation loop](docs/assets/orthogonal-factor-model.png)
 
-## Key capabilities {#sec-capabilities}
+## Key capabilities
 
 - `FactorAnalysisEM`: Maximum Likelihood EM estimator with E-steps and M-steps accelerated by the Woodbury matrix identity and Matrix Determinant Lemma ($O(p^2 m + m^3)$ per iteration), exact log-likelihood tracking, Heywood case boundary protection, and both Principal Component and random initializations.
 - `PrincipalComponentFA`: Closed-form spectral baseline supporting both covariance and correlation matrices.
@@ -15,7 +15,7 @@ The full theoretical treatment, including explicit derivations of the E-step pos
 - `diagnostics`: Bartlett-corrected chi-square Likelihood Ratio Test for selecting the latent dimension $m$, Kaiser-Meyer-Olkin (KMO) sampling adequacy, Bartlett's test of sphericity, and Tucker's congruence coefficient with optimal column alignment.
 - `data`: Deterministic generator for heterogeneous-scale Gaussian factor datasets with CSV export and ground-truth metadata.
 
-## Installation {#sec-installation}
+## Installation
 
 Requires Python 3.10 or newer. Install the package in editable mode from the repository root:
 
@@ -29,7 +29,7 @@ To include optional development and verification tools (`pytest`, `ruff`, `sciki
 pip install -e ".[dev]"
 ```
 
-## Quickstart {#sec-quickstart}
+## Quickstart
 
 ```python
 from factor_analysis import (
@@ -62,7 +62,7 @@ rotated = model.rotate(method="varimax", normalize=True)
 scores = model.transform(X, method="regression", loadings=rotated.loadings)
 ```
 
-## Reproducing data and experiments {#sec-reproduce}
+## Reproducing data and experiments
 
 Regenerate the synthetic CSV dataset, `n = 600` observations across `9` academic indicators driven by `3` latent factors: Quantitative, Verbal, and Spatial reasoning, and run the full empirical analysis pipeline:
 
@@ -71,7 +71,7 @@ PYTHONPATH=src python3 scripts/generate_dataset.py
 PYTHONPATH=src python3 scripts/run_analysis.py
 ```
 
-### Benchmark summary $n = 600, p = 9, m_{\text{true}} = 3$ {#sec-benchmark}
+### Benchmark summary $n = 600, p = 9, m_{\text{true}} = 3$
 
 | Metric                                                                                      | EM MLE (Principal Component init) | EM MLE (Random init) | Principal Component Factor Analysis |
 | ------------------------------------------------------------------------------------------- | --------------------------------- | -------------------- | ----------------------------------- |
@@ -83,7 +83,7 @@ PYTHONPATH=src python3 scripts/run_analysis.py
 
 ![Comparison of standardized ground-truth loadings, unrotated EM estimates, and Varimax-rotated EM estimates](docs/assets/loadings-comparison.png)
 
-## Testing and quality assurance {#sec-testing}
+## Testing and quality assurance
 
 Run the full suite of 19 unit and mathematical property tests, including verifying Woodbury equivalence, monotonic log-likelihood ascent, first-order MLE stationarity, scale equivariance, parity with `scikit-learn`, Varimax orthogonality, Bartlett conditional unbiasedness, and LRT calibration:
 
@@ -103,6 +103,6 @@ Run static linting with `ruff`:
 ruff check src scripts tests
 ```
 
-## License {#sec-license}
+## License
 
 MIT License.
