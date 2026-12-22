@@ -1,0 +1,108 @@
+# Expectation-Maximization in Factor Analysis {#sec-overview}
+
+> A self mathematical report and Python implementation of the classical **Orthogonal Factor Model**, featuring Maximum Likelihood Estimation (MLE) via the Expectation-Maximization (EM) algorithm, Principal Component factor extraction, Kaiser-normalized Varimax rotation, Thomson and Bartlett factor scoring, and statistical diagnostics.
+
+The full theoretical treatment, including explicit derivations of the E-step posterior moments, M-step closed-form matrix calculus updates, and monotonic ascent proof, is provided in the [Technical Report](docs/main.md).
+
+![Schematic of the Orthogonal Factor Model and the EM estimation loop](docs/assets/orthogonal-factor-model.png)
+
+## Key capabilities {#sec-capabilities}
+
+- `FactorAnalysisEM`: Maximum Likelihood EM estimator with E-steps and M-steps accelerated by the Woodbury matrix identity and Matrix Determinant Lemma ($O(p^2 m + m^3)$ per iteration), exact log-likelihood tracking, Heywood case boundary protection, and both Principal Component and random initializations.
+- `PrincipalComponentFA`: Closed-form spectral baseline supporting both covariance and correlation matrices.
+- `varimax_rotation`: SVD-based iterative orthomax/Varimax optimizer with optional Kaiser row normalization and canonical column ordering.
+- `thomson_regression_scores` and `bartlett_wls_scores`: Minimum-MSE posterior mean scoring (Thomson) and conditionally unbiased weighted least squares scoring (Bartlett).
+- `diagnostics`: Bartlett-corrected chi-square Likelihood Ratio Test for selecting the latent dimension $m$, Kaiser-Meyer-Olkin (KMO) sampling adequacy, Bartlett's test of sphericity, and Tucker's congruence coefficient with optimal column alignment.
+- `data`: Deterministic generator for heterogeneous-scale Gaussian factor datasets with CSV export and ground-truth metadata.
+
+## Installation {#sec-installation}
+
+Requires Python 3.10 or newer. Install the package in editable mode from the repository root:
+
+```bash
+pip install -e .
+```
+
+To include optional development and verification tools (`pytest`, `ruff`, `scikit-learn`):
+
+```bash
+pip install -e ".[dev]"
+```
+
+## Quickstart {#sec-quickstart}
+
+```python
+from factor_analysis import (
+    FactorAnalysisEM,
+    kaiser_meyer_olkin,
+    likelihood_ratio_test,
+    load_dataset_csv,
+)
+
+# 1. Load observed variables from CSV
+df = load_dataset_csv("data/synthetic_academic_scores.csv")
+X = df.to_numpy(dtype=float)
+
+# 2. Check sampling adequacy
+kmo = kaiser_meyer_olkin(X)
+print(f"KMO overall: {kmo.overall:.4f}")
+
+# 3. Fit a 3-factor Maximum Likelihood model via EM
+model = FactorAnalysisEM(n_factors=3, max_iter=1000, tol=1e-10, init="pc").fit(X)
+print(f"Converged: {model.converged_} in {model.n_iter_} iterations (ll={model.log_likelihood_:.2f})")
+
+# 4. Goodness-of-fit test (Bartlett-corrected LRT)
+lrt = likelihood_ratio_test(
+    model.sample_cov_, model.loadings_, model.specific_variances_, len(X)
+)
+print(f"LRT: chi2={lrt.statistic:.2f}, df={lrt.degrees_of_freedom}, p={lrt.p_value:.4f}")
+
+# 5. Apply Kaiser-normalized Varimax rotation and compute Thomson factor scores
+rotated = model.rotate(method="varimax", normalize=True)
+scores = model.transform(X, method="regression", loadings=rotated.loadings)
+```
+
+## Reproducing data and experiments {#sec-reproduce}
+
+Regenerate the synthetic CSV dataset, `n = 600` observations across `9` academic indicators driven by `3` latent factors: Quantitative, Verbal, and Spatial reasoning, and run the full empirical analysis pipeline:
+
+```bash
+PYTHONPATH=src python3 scripts/generate_dataset.py
+PYTHONPATH=src python3 scripts/run_analysis.py
+```
+
+### Benchmark summary $n = 600, p = 9, m_{\text{true}} = 3$ {#sec-benchmark}
+
+| Metric                                                                                      | EM MLE (Principal Component init) | EM MLE (Random init) | Principal Component Factor Analysis |
+| ------------------------------------------------------------------------------------------- | --------------------------------- | -------------------- | ----------------------------------- |
+| Iterations to converge ($\text{tol} = 10^{-10}$)                                            | $42$                              | $53$                 | Closed-form                         |
+| Observed log-likelihood $\ell^*$                                                            | $-18700.43$                       | $-18700.43$          | $-18878.02$                         |
+| Sample covariance residual $\|\mathbf{S}_n - \hat{\boldsymbol{\Sigma}}\|_F$                 | $6.37$                            | $6.37$               | $43.34$                             |
+| True covariance error $\|\boldsymbol{\Sigma}_{\text{true}} - \hat{\boldsymbol{\Sigma}}\|_F$ | $41.23$                           | $41.23$              | $51.76$                             |
+| Varimax Tucker congruence $\bar{\phi}$                                                      | $0.9985$                          | $0.9985$             | ---                                 |
+
+![Comparison of standardized ground-truth loadings, unrotated EM estimates, and Varimax-rotated EM estimates](docs/assets/loadings-comparison.png)
+
+## Testing and quality assurance {#sec-testing}
+
+Run the full suite of 19 unit and mathematical property tests, including verifying Woodbury equivalence, monotonic log-likelihood ascent, first-order MLE stationarity, scale equivariance, parity with `scikit-learn`, Varimax orthogonality, Bartlett conditional unbiasedness, and LRT calibration:
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+If `pytest` is installed:
+
+```bash
+pytest -v
+```
+
+Run static linting with `ruff`:
+
+```bash
+ruff check src scripts tests
+```
+
+## License {#sec-license}
+
+MIT License.
