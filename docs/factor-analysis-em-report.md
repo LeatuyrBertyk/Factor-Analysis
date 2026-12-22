@@ -10,7 +10,7 @@ This technical report presents a self mathematical treatment of the classical Or
 
 In psychometrics, economics, genomics, and statistical machine learning, high-dimensional datasets frequently exhibit strong pairwise correlations because multiple observed indicators measure a smaller set of underlying latent constructs. **Factor Analysis** formalizes this hypothesis through a linear-Gaussian generative model that partitions the variance of each observed variable into a component shared with other variables and a component unique to that variable.
 
-**Definition 1 (Orthogonal Factor Model).** Let $\mathbf{x} = (X_1, X_2, \dots, X_p)^\top \in \mathbb{R}^p$ be a random vector of $p$ observed variables with finite mean vector $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}] \in \mathbb{R}^p$ and positive definite covariance matrix $\boldsymbol{\Sigma} = \operatorname{Cov}(\mathbf{x}) \in \mathbb{R}^{p \times p}$. For a positive integer $m < p$, the $m$-factor **Orthogonal Factor Model** posits that
+**Definition 1 (Orthogonal Factor Model).** Let $\mathbf{x} = (X_1, X_2, \dots, X_p)^\top \in \mathbb{R}^p$ be a random vector of $p$ observed variables with finite mean vector $\boldsymbol{\mu} = \mathbb{E}[\mathbf{x}] \in \mathbb{R}^p$ and positive definite covariance matrix $\boldsymbol{\Sigma} = \mathrm{Cov}(\mathbf{x}) \in \mathbb{R}^{p \times p}$. For a positive integer $m < p$, the $m$-factor **Orthogonal Factor Model** posits that
 
 $$
 \mathbf{x} = \boldsymbol{\mu} + \mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon},
@@ -30,39 +30,37 @@ where:
 
 The model is governed by three second-order assumptions:
 
-1. Standardized, uncorrelated common factors: $\mathbb{E}[\mathbf{f}] = \mathbf{0}_m$ and $\operatorname{Cov}(\mathbf{f}) = \mathbf{I}_m$.
-2. Zero-mean, uncorrelated specific errors: $\mathbb{E}[\boldsymbol{\varepsilon}] = \mathbf{0}_p$ and $\operatorname{Cov}(\boldsymbol{\varepsilon}) = \boldsymbol{\Psi} = \operatorname{diag}(\psi_1, \dots, \psi_p)$ with strictly positive **specific variances** $\psi_i = \operatorname{Var}(\varepsilon_i) > 0$ for all $i = 1, \dots, p$.
-3. Uncorrelatedness of common and specific factors: $\operatorname{Cov}(\boldsymbol{\varepsilon}, \mathbf{f}) = \mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top] = \mathbf{0}_{p \times m}$.
+1. Standardized, uncorrelated common factors: $\mathbb{E}[\mathbf{f}] = \mathbf{0}_m$ and $\mathrm{Cov}(\mathbf{f}) = \mathbf{I}_m$.
+2. Zero-mean, uncorrelated specific errors: $\mathbb{E}[\boldsymbol{\varepsilon}] = \mathbf{0}_p$ and $\mathrm{Cov}(\boldsymbol{\varepsilon}) = \boldsymbol{\Psi} = \mathrm{diag}(\psi_1, \dots, \psi_p)$ with strictly positive **specific variances** $\psi_i = \mathrm{Var}(\varepsilon_i) > 0$ for all $i = 1, \dots, p$.
+3. Uncorrelatedness of common and specific factors: $\mathrm{Cov}(\boldsymbol{\varepsilon}, \mathbf{f}) = \mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top] = \mathbf{0}_{p \times m}$.
 
 Under the parametric Gaussian specification required for Maximum Likelihood Estimation in [Section 3](#sec-estimation) and [Section 4](#sec-em-algorithm), Assumptions 1--3 are strengthened to joint normality and mutual independence:
 
 $$
-\mathbf{f} \sim \mathcal{N}_m(\mathbf{0}_m, \mathbf{I}_m), \qquad \boldsymbol{\varepsilon} \sim \mathcal{N}_p(\mathbf{0}_p, \boldsymbol{\Psi}), \qquad \mathbf{f} \perp\!\!\!\perp \boldsymbol{\varepsilon}.
+\mathbf{f} \sim \mathcal{N}_m(\mathbf{0}_m, \mathbf{I}_m), \qquad \boldsymbol{\varepsilon} \sim \mathcal{N}_p(\mathbf{0}_p, \boldsymbol{\Psi}), \qquad \mathbf{f} \perp\mkern-9mu\perp \boldsymbol{\varepsilon}.
 $$
-
-![Schematic of the Orthogonal Factor Model and the EM estimation loop](assets/orthogonal-factor-model.png)
 
 ## 2. Structural properties and Rotational indeterminacy {#sec-properties}
 
 The defining structural consequences of Assumptions 1-3 concern the decomposition of $\boldsymbol{\Sigma}$ and the geometric equivalence class of loading matrices.
 
-**Proposition 1 (Covariance Decomposition and Cross-Covariance).** Under Definition 1 and Assumptions 1-3, the population covariance matrix $\boldsymbol{\Sigma} = \operatorname{Cov}(\mathbf{x})$ and cross-covariance $\operatorname{Cov}(\mathbf{x}, \mathbf{f})$ satisfy:
+**Proposition 1 (Covariance Decomposition and Cross-Covariance).** Under Definition 1 and Assumptions 1-3, the population covariance matrix $\boldsymbol{\Sigma} = \mathrm{Cov}(\mathbf{x})$ and cross-covariance $\mathrm{Cov}(\mathbf{x}, \mathbf{f})$ satisfy:
 
 $$
-\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}, \qquad \operatorname{Cov}(\mathbf{x}, \mathbf{f}) = \mathbf{L}.
+\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}, \qquad \mathrm{Cov}(\mathbf{x}, \mathbf{f}) = \mathbf{L}.
 $$
 
 In particular, for every $i, r \in \{1, \dots, p\}$:
 
 $$
-\operatorname{Var}(X_i) = \underbrace{\sum_{j=1}^{m} \ell_{ij}^2}_{h_i^2} + \psi_i, \qquad \operatorname{Cov}(X_i, X_r) = \sum_{j=1}^{m} \ell_{ij}\ell_{rj} \quad (i \neq r).
+\mathrm{Var}(X_i) = \underbrace{\sum_{j=1}^{m} \ell_{ij}^2}_{h_i^2} + \psi_i, \qquad \mathrm{Cov}(X_i, X_r) = \sum_{j=1}^{m} \ell_{ij}\ell_{rj} \quad (i \neq r).
 $$
 
 **Proof.** Expanding the definition of covariance on $\mathbf{x} - \boldsymbol{\mu} = \mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon}$ yields
 
 $$
 \begin{aligned}
-\boldsymbol{\Sigma} &= \mathbb{E}\!\left[(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})^\top\right] \\
+\boldsymbol{\Sigma} &= \mathbb{E}\left[(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})^\top\right] \\
 &= \mathbf{L}\,\mathbb{E}[\mathbf{f}\mathbf{f}^\top]\,\mathbf{L}^\top + \mathbf{L}\,\mathbb{E}[\mathbf{f}\boldsymbol{\varepsilon}^\top] + \mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top]\,\mathbf{L}^\top + \mathbb{E}[\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}^\top].
 \end{aligned}
 $$
@@ -70,20 +68,20 @@ $$
 Applying $\mathbb{E}[\mathbf{f}\mathbf{f}^\top] = \mathbf{I}_m$, $\mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top] = \mathbf{0}_{p \times m}$, and $\mathbb{E}[\boldsymbol{\varepsilon}\boldsymbol{\varepsilon}^\top] = \boldsymbol{\Psi}$ gives $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$. Extracting the $(i, i)$ diagonal entry and the $(i, r)$ off-diagonal entry ($i \neq r$) produces the scalar identities, since $\boldsymbol{\Psi}$ is diagonal. Finally,
 
 $$
-\operatorname{Cov}(\mathbf{x}, \mathbf{f}) = \mathbb{E}\!\left[(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})\mathbf{f}^\top\right] = \mathbf{L}\,\mathbb{E}[\mathbf{f}\mathbf{f}^\top] + \mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top] = \mathbf{L}.
+\mathrm{Cov}(\mathbf{x}, \mathbf{f}) = \mathbb{E}\left[(\mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon})\mathbf{f}^\top\right] = \mathbf{L}\,\mathbb{E}[\mathbf{f}\mathbf{f}^\top] + \mathbb{E}[\boldsymbol{\varepsilon}\mathbf{f}^\top] = \mathbf{L}.
 $$
 
-The quantity $h_i^2 = \sum_{j=1}^{m} \ell_{ij}^2$ is called the **communality** of variable $X_i$; it represents the portion of $\operatorname{Var}(X_i)$ explained jointly by the $m$ common factors, whereas $\psi_i$ is the **uniqueness** (or specific variance). Because $\psi_i > 0$ and $\mathbf{L}\mathbf{L}^\top \succeq \mathbf{0}$, $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$ is strictly positive definite for any $\mathbf{L} \in \mathbb{R}^{p \times m}$.
+The quantity $h_i^2 = \sum_{j=1}^{m} \ell_{ij}^2$ is called the **communality** of variable $X_i$; it represents the portion of $\mathrm{Var}(X_i)$ explained jointly by the $m$ common factors, whereas $\psi_i$ is the **uniqueness** (or specific variance). Because $\psi_i > 0$ and $\mathbf{L}\mathbf{L}^\top \succeq \mathbf{0}$, $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$ is strictly positive definite for any $\mathbf{L} \in \mathbb{R}^{p \times m}$.
 
-**Proposition 2 (Rotational indeterminacy).** Let $\mathcal{O}(m) = \{\mathbf{T} \in \mathbb{R}^{m \times m} : \mathbf{T}\mathbf{T}^\top = \mathbf{T}^\top\mathbf{T} = \mathbf{I}_m\}$ denote the orthogonal group of order $m$. For any $\mathbf{T} \in \mathcal{O}(m)$, define $\mathbf{L}^* = \mathbf{L}\mathbf{T}$ and $\mathbf{f}^* = \mathbf{T}^\top\mathbf{f}$. Then $(\mathbf{L}^*, \mathbf{f}^*, \boldsymbol{\Psi})$ satisfies Assumptions 1-3, generates the identical observation vector $\mathbf{x}$, induces the identical covariance matrix $\boldsymbol{\Sigma}$, and preserves every communality $h_i^2$.
+**Proposition 2 (Rotational indeterminacy).** Let $\mathcal{O}(m) = \{\mathbf{T} \in \mathbb{R}^{m \times m} : \mathbf{T}\mathbf{T}^\top = \mathbf{T}^\top\mathbf{T} = \mathbf{I}_m\}$ denote the orthogonal group of order $m$. For any $\mathbf{T} \in \mathcal{O}(m)$, define $\mathbf{L}^{\ast} = \mathbf{L}\mathbf{T}$ and $\mathbf{f}^{\ast} = \mathbf{T}^\top\mathbf{f}$. Then $(\mathbf{L}^{\ast}, \mathbf{f}^{\ast}, \boldsymbol{\Psi})$ satisfies Assumptions 1-3, generates the identical observation vector $\mathbf{x}$, induces the identical covariance matrix $\boldsymbol{\Sigma}$, and preserves every communality $h_i^2$.
 
-**Proof.** Directly, $\mathbf{L}^*\mathbf{f}^* = \mathbf{L}(\mathbf{T}\mathbf{T}^\top)\mathbf{f} = \mathbf{L}\mathbf{f}$, so $\mathbf{x} = \boldsymbol{\mu} + \mathbf{L}^*\mathbf{f}^* + \boldsymbol{\varepsilon}$. Moreover, $\mathbb{E}[\mathbf{f}^*] = \mathbf{T}^\top\mathbb{E}[\mathbf{f}] = \mathbf{0}_m$, $\operatorname{Cov}(\mathbf{f}^*) = \mathbf{T}^\top\mathbf{I}_m\mathbf{T} = \mathbf{I}_m$, and $\operatorname{Cov}(\boldsymbol{\varepsilon}, \mathbf{f}^*) = \operatorname{Cov}(\boldsymbol{\varepsilon}, \mathbf{f})\mathbf{T} = \mathbf{0}_{p \times m}$. The covariance identity evaluates to
+**Proof.** Directly, $\mathbf{L}^{\ast}\mathbf{f}^{\ast} = \mathbf{L}(\mathbf{T}\mathbf{T}^\top)\mathbf{f} = \mathbf{L}\mathbf{f}$, so $\mathbf{x} = \boldsymbol{\mu} + \mathbf{L}^{\ast}\mathbf{f}^{\ast} + \boldsymbol{\varepsilon}$. Moreover, $\mathbb{E}[\mathbf{f}^{\ast}] = \mathbf{T}^\top\mathbb{E}[\mathbf{f}] = \mathbf{0}_m$, $\mathrm{Cov}(\mathbf{f}^{\ast}) = \mathbf{T}^\top\mathbf{I}_m\mathbf{T} = \mathbf{I}_m$, and $\mathrm{Cov}(\boldsymbol{\varepsilon}, \mathbf{f}^{\ast}) = \mathrm{Cov}(\boldsymbol{\varepsilon}, \mathbf{f})\mathbf{T} = \mathbf{0}_{p \times m}$. The covariance identity evaluates to
 
 $$
 \mathbf{L}^*(\mathbf{L}^*)^\top + \boldsymbol{\Psi} = \mathbf{L}(\mathbf{T}\mathbf{T}^\top)\mathbf{L}^\top + \boldsymbol{\Psi} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi} = \boldsymbol{\Sigma},
 $$
 
-whose diagonal entries confirm that $(h_i^*)^2 = (\mathbf{L}^*(\mathbf{L}^*)^\top)_{ii} = (\mathbf{L}\mathbf{L}^\top)_{ii} = h_i^2$.
+whose diagonal entries confirm that $(h_i^{\ast})^2 = (\mathbf{L}^{\ast}(\mathbf{L}^{\ast})^\top)_{ii} = (\mathbf{L}\mathbf{L}^\top)_{ii} = h_i^2$.
 
 When $m > 1$, Proposition 2 implies that the factor loading matrix $\mathbf{L}$ is identified only up to right-multiplication by an orthogonal matrix $\mathbf{T} \in \mathcal{O}(m)$, corresponding to $\frac{1}{2}m(m - 1)$ free rotational degrees of freedom. Rather than a deficiency, this invariance enables post-estimation rotation ([Section 5](#sec-rotation)) to obtain an interpretable coordinate basis in latent space without degrading the statistical fit to the data.
 
@@ -115,19 +113,19 @@ By the Eckart-Young-Mirsky theorem, $\hat{\mathbf{L}}_{\mathrm{PC}}\hat{\mathbf{
 
 ### 3.2 Maximum likelihood estimation {#sec-mle}
 
-Under the Gaussian specification $\mathbf{x}_k \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ with $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$ and $\boldsymbol{\Psi} = \operatorname{diag}(\psi_1, \dots, \psi_p) \succ \mathbf{0}$, the observed-data log-likelihood is
+Under the Gaussian specification $\mathbf{x}_k \overset{\mathrm{i.i.d.}}{\sim} \mathcal{N}_p(\boldsymbol{\mu}, \boldsymbol{\Sigma})$ with $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$ and $\boldsymbol{\Psi} = \mathrm{diag}(\psi_1, \dots, \psi_p) \succ \mathbf{0}$, the observed-data log-likelihood is
 
 $$
 \ell(\boldsymbol{\mu}, \mathbf{L}, \boldsymbol{\Psi}) = -\frac{np}{2}\ln(2\pi) - \frac{n}{2}\ln|\boldsymbol{\Sigma}| - \frac{1}{2}\sum_{k=1}^{n} (\mathbf{x}_k - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x}_k - \boldsymbol{\mu}).
 $$
 
-**Proposition 3 (Profiled log-likelihood and Scale qquivariance of MLE).** For any positive definite $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$, the log-likelihood $\ell(\boldsymbol{\mu}, \mathbf{L}, \boldsymbol{\Psi})$ is uniquely maximized over $\boldsymbol{\mu} \in \mathbb{R}^p$ at $\hat{\boldsymbol{\mu}} = \bar{\mathbf{x}}$, yielding the profiled log-likelihood
+**Proposition 3 (Profiled log-likelihood and Scale equivariance of MLE).** For any positive definite $\boldsymbol{\Sigma} = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}$, the log-likelihood $\ell(\boldsymbol{\mu}, \mathbf{L}, \boldsymbol{\Psi})$ is uniquely maximized over $\boldsymbol{\mu} \in \mathbb{R}^p$ at $\hat{\boldsymbol{\mu}} = \bar{\mathbf{x}}$, yielding the profiled log-likelihood
 
 $$
-\ell(\mathbf{L}, \boldsymbol{\Psi}) = -\frac{np}{2}\ln(2\pi) - \frac{n}{2}\left(\ln|\boldsymbol{\Sigma}| + \operatorname{tr}\!\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right)\right).
+\ell(\mathbf{L}, \boldsymbol{\Psi}) = -\frac{np}{2}\ln(2\pi) - \frac{n}{2}\left(\ln|\boldsymbol{\Sigma}| + \mathrm{tr}\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right)\right).
 $$
 
-Furthermore, if the observations are rescaled by an invertible diagonal matrix $\mathbf{D} = \operatorname{diag}(d_1, \dots, d_p)$ with $d_i > 0$ so that $\mathbf{x}_k' = \mathbf{D}\mathbf{x}_k$, then $(\hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})$ maximizes $\ell$ on $\{\mathbf{x}_k\}$ if and only if $(\mathbf{D}\hat{\mathbf{L}}, \mathbf{D}^2\hat{\boldsymbol{\Psi}})$ maximizes $\ell$ on $\{\mathbf{x}_k'\}$.
+Furthermore, if the observations are rescaled by an invertible diagonal matrix $\mathbf{D} = \mathrm{diag}(d_1, \dots, d_p)$ with $d_i > 0$ so that $\mathbf{x}_k' = \mathbf{D}\mathbf{x}_k$, then $(\hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})$ maximizes $\ell$ on $\{\mathbf{x}_k\}$ if and only if $(\mathbf{D}\hat{\mathbf{L}}, \mathbf{D}^2\hat{\boldsymbol{\Psi}})$ maximizes $\ell$ on $\{\mathbf{x}_k'\}$.
 
 **Proof.** Adding and subtracting $\bar{\mathbf{x}}$ in the quadratic form gives
 
@@ -135,25 +133,25 @@ $$
 \sum_{k=1}^{n} (\mathbf{x}_k - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\mathbf{x}_k - \boldsymbol{\mu}) = \sum_{k=1}^{n} \tilde{\mathbf{x}}_k^\top \boldsymbol{\Sigma}^{-1} \tilde{\mathbf{x}}_k + n(\bar{\mathbf{x}} - \boldsymbol{\mu})^\top \boldsymbol{\Sigma}^{-1} (\bar{\mathbf{x}} - \boldsymbol{\mu}),
 $$
 
-because $\sum_{k=1}^{n} \tilde{\mathbf{x}}_k = \mathbf{0}_p$. Since $\boldsymbol{\Sigma}^{-1} \succ \mathbf{0}$, the second term is nonnegative and vanishes uniquely at $\hat{\boldsymbol{\mu}} = \bar{\mathbf{x}}$. Using the scalar trace identity $\tilde{\mathbf{x}}_k^\top \boldsymbol{\Sigma}^{-1} \tilde{\mathbf{x}}_k = \operatorname{tr}(\boldsymbol{\Sigma}^{-1}\tilde{\mathbf{x}}_k\tilde{\mathbf{x}}_k^\top)$ and linearity of trace yields
+because $\sum_{k=1}^{n} \tilde{\mathbf{x}}_k = \mathbf{0}_p$. Since $\boldsymbol{\Sigma}^{-1} \succ \mathbf{0}$, the second term is nonnegative and vanishes uniquely at $\hat{\boldsymbol{\mu}} = \bar{\mathbf{x}}$. Using the scalar trace identity $\tilde{\mathbf{x}}_k^\top \boldsymbol{\Sigma}^{-1} \tilde{\mathbf{x}}_k = \mathrm{tr}(\boldsymbol{\Sigma}^{-1}\tilde{\mathbf{x}}_k\tilde{\mathbf{x}}_k^\top)$ and linearity of trace yields
 
 $$
-\sum_{k=1}^{n} \tilde{\mathbf{x}}_k^\top \boldsymbol{\Sigma}^{-1} \tilde{\mathbf{x}}_k = \operatorname{tr}\!\left(\boldsymbol{\Sigma}^{-1} \sum_{k=1}^{n} \tilde{\mathbf{x}}_k \tilde{\mathbf{x}}_k^\top\right) = n\operatorname{tr}\!\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right),
+\sum_{k=1}^{n} \tilde{\mathbf{x}}_k^\top \boldsymbol{\Sigma}^{-1} \tilde{\mathbf{x}}_k = \mathrm{tr}\left(\boldsymbol{\Sigma}^{-1} \sum_{k=1}^{n} \tilde{\mathbf{x}}_k \tilde{\mathbf{x}}_k^\top\right) = n\mathrm{tr}\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right),
 $$
 
 establishing the profiled log-likelihood. For scale equivariance, the rescaled sample covariance is $\mathbf{S}_n' = \mathbf{D}\mathbf{S}_n\mathbf{D}$. Writing $\boldsymbol{\Sigma}' = \mathbf{L}'(\mathbf{L}')^\top + \boldsymbol{\Psi}'$ with $\mathbf{L}' = \mathbf{D}\mathbf{L}$ and $\boldsymbol{\Psi}' = \mathbf{D}\boldsymbol{\Psi}\mathbf{D} = \mathbf{D}^2\boldsymbol{\Psi}$, we have $\boldsymbol{\Sigma}' = \mathbf{D}\boldsymbol{\Sigma}\mathbf{D}$, whence
 
 $$
-\ln|\boldsymbol{\Sigma}'| = \ln|\boldsymbol{\Sigma}| + 2\ln|\mathbf{D}|, \qquad \operatorname{tr}\!\left((\boldsymbol{\Sigma}')^{-1}\mathbf{S}_n'\right) = \operatorname{tr}\!\left(\mathbf{D}^{-1}\boldsymbol{\Sigma}^{-1}\mathbf{D}^{-1}\mathbf{D}\mathbf{S}_n\mathbf{D}\right) = \operatorname{tr}\!\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right).
+\ln|\boldsymbol{\Sigma}'| = \ln|\boldsymbol{\Sigma}| + 2\ln|\mathbf{D}|, \qquad \mathrm{tr}\left((\boldsymbol{\Sigma}')^{-1}\mathbf{S}_n'\right) = \mathrm{tr}\left(\mathbf{D}^{-1}\boldsymbol{\Sigma}^{-1}\mathbf{D}^{-1}\mathbf{D}\mathbf{S}_n\mathbf{D}\right) = \mathrm{tr}\left(\boldsymbol{\Sigma}^{-1}\mathbf{S}_n\right).
 $$
 
-Thus $\ell'(\mathbf{D}\mathbf{L}, \mathbf{D}^2\boldsymbol{\Psi}) = \ell(\mathbf{L}, \boldsymbol{\Psi}) - n\ln|\mathbf{D}|$. Because $n\ln|\mathbf{D}|$ is constant with respect to $(\mathbf{L}, \boldsymbol{\Psi})$, the bijection $(\mathbf{L}, \boldsymbol{\Psi}) \mapsto (\mathbf{D}\mathbf{L}, \mathbf{D}^2\boldsymbol{\Psi})$ preserves all global and local maximizers. $\square$
+Thus $\ell'(\mathbf{D}\mathbf{L}, \mathbf{D}^2\boldsymbol{\Psi}) = \ell(\mathbf{L}, \boldsymbol{\Psi}) - n\ln|\mathbf{D}|$. Because $n\ln|\mathbf{D}|$ is constant with respect to $(\mathbf{L}, \boldsymbol{\Psi})$, the bijection $(\mathbf{L}, \boldsymbol{\Psi}) \mapsto (\mathbf{D}\mathbf{L}, \mathbf{D}^2\boldsymbol{\Psi})$ preserves all global and local maximizers.
 
 Maximizing $\ell(\mathbf{L}, \boldsymbol{\Psi})$ directly has no closed-form solution because $\mathbf{L}$ and $\boldsymbol{\Psi}$ couple nonlinearly through $\ln|\mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi}|$ and $(\mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi})^{-1}$. Treating the unobserved factors $\{\mathbf{f}_k\}_{k=1}^{n}$ as missing data decouples these parameters and admits an exact, closed-form Expectation-Maximization algorithm.
 
 ## 4. The Expectation-Maximization algorithm for Factor Analysis {#sec-em-algorithm}
 
-Let $\boldsymbol{\theta} = (\mathbf{L}, \boldsymbol{\Psi})$ denote the parameter pair with domain $\Theta = \mathbb{R}^{p \times m} \times \{\operatorname{diag}(\psi_1, \dots, \psi_p) : \psi_i > 0\}$, and let $\tilde{\mathbf{X}} = \{\tilde{\mathbf{x}}_k\}_{k=1}^{n}$ and $\mathbf{F} = \{\mathbf{f}_k\}_{k=1}^{n}$ denote the centered observations and latent factors, respectively.
+Let $\boldsymbol{\theta} = (\mathbf{L}, \boldsymbol{\Psi})$ denote the parameter pair with domain $\Theta = \mathbb{R}^{p \times m} \times \{\mathrm{diag}(\psi_1, \dots, \psi_p) : \psi_i > 0\}$, and let $\tilde{\mathbf{X}} = \{\tilde{\mathbf{x}}_k\}_{k=1}^{n}$ and $\mathbf{F} = \{\mathbf{f}_k\}_{k=1}^{n}$ denote the centered observations and latent factors, respectively.
 
 ### 4.1 Complete-data log-likelihood {#sec-complete-likelihood}
 
@@ -186,7 +184,7 @@ does not depend on $\mathbf{L}$ or $\boldsymbol{\Psi}$. Note that $\ell_c(\mathb
 At iteration $t$ with current parameter iterate $\boldsymbol{\theta}^{(t)} = (\mathbf{L}^{(t)}, \boldsymbol{\Psi}^{(t)})$, the E-step constructs the expected complete-data log-likelihood
 
 $$
-Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) = \mathbb{E}_{\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}}\!\left[\ell_c(\mathbf{L}, \boldsymbol{\Psi})\right].
+Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) = \mathbb{E}_{\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}}\left[\ell_c(\mathbf{L}, \boldsymbol{\Psi})\right].
 $$
 
 We first prove the standard Gaussian conditioning identity from which the posterior distribution of $\mathbf{f}_k \mid \tilde{\mathbf{x}}_k$ follows immediately.
@@ -194,31 +192,31 @@ We first prove the standard Gaussian conditioning identity from which the poster
 **Lemma 1 (Conditional distribution of partitioned multivariate Gaussians).** Suppose $\mathbf{z} = (\mathbf{z}_1^\top, \mathbf{z}_2^\top)^\top \in \mathbb{R}^{p + m}$ follows a zero-mean multivariate normal distribution
 
 $$
-\begin{pmatrix} \mathbf{z}_1 \\ \mathbf{z}_2 \end{pmatrix} \sim \mathcal{N}_{p+m}\!\left( \begin{pmatrix} \mathbf{0}_p \\ \mathbf{0}_m \end{pmatrix}, \begin{pmatrix} \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\ \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22} \end{pmatrix} \right),
+\begin{pmatrix} \mathbf{z}_1 \\ \mathbf{z}_2 \end{pmatrix} \sim \mathcal{N}_{p+m}\left( \begin{pmatrix} \mathbf{0}_p \\ \mathbf{0}_m \end{pmatrix}, \begin{pmatrix} \boldsymbol{\Sigma}_{11} & \boldsymbol{\Sigma}_{12} \\ \boldsymbol{\Sigma}_{21} & \boldsymbol{\Sigma}_{22} \end{pmatrix} \right),
 $$
 
 with $\boldsymbol{\Sigma}_{11} \succ \mathbf{0}$ and $\boldsymbol{\Sigma}_{21} = \boldsymbol{\Sigma}_{12}^\top$. Then
 
 $$
-\mathbf{z}_2 \mid \mathbf{z}_1 \sim \mathcal{N}_m\!\left(\boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1,\ \boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12}\right).
+\mathbf{z}_2 \mid \mathbf{z}_1 \sim \mathcal{N}_m\left(\boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1,\ \boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12}\right).
 $$
 
 **Proof.** Define the auxiliary random vector $\mathbf{w} = \mathbf{z}_2 - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1$. Because $(\mathbf{z}_1, \mathbf{w})$ is a linear transformation of the jointly Gaussian vector $(\mathbf{z}_1, \mathbf{z}_2)$, the pair $(\mathbf{z}_1, \mathbf{w})$ is jointly Gaussian with zero mean. Its cross-covariance vanishes:
 
 $$
-\operatorname{Cov}(\mathbf{w}, \mathbf{z}_1) = \operatorname{Cov}(\mathbf{z}_2, \mathbf{z}_1) - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\operatorname{Cov}(\mathbf{z}_1, \mathbf{z}_1) = \boldsymbol{\Sigma}_{21} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{11} = \mathbf{0}_{m \times p}.
+\mathrm{Cov}(\mathbf{w}, \mathbf{z}_1) = \mathrm{Cov}(\mathbf{z}_2, \mathbf{z}_1) - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathrm{Cov}(\mathbf{z}_1, \mathbf{z}_1) = \boldsymbol{\Sigma}_{21} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{11} = \mathbf{0}_{m \times p}.
 $$
 
-For jointly Gaussian random vectors, zero cross-covariance implies statistical independence ($\mathbf{w} \perp\!\!\!\perp \mathbf{z}_1$). The marginal covariance of $\mathbf{w}$ is
+For jointly Gaussian random vectors, zero cross-covariance implies statistical independence ($\mathbf{w} \perp\mkern-9mu\perp \mathbf{z}_1$). The marginal covariance of $\mathbf{w}$ is
 
 $$
 \begin{aligned}
-\operatorname{Cov}(\mathbf{w}) &= \boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} + \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{11}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} \\
+\mathrm{Cov}(\mathbf{w}) &= \boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} + \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{11}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12} \\
 &= \boldsymbol{\Sigma}_{22} - \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\boldsymbol{\Sigma}_{12}.
 \end{aligned}
 $$
 
-Since $\mathbf{z}_2 = \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1 + \mathbf{w}$ and $\mathbf{w}$ is independent of $\mathbf{z}_1$, conditioning on $\mathbf{z}_1$ simply shifts the mean of $\mathbf{w}$ by the deterministic vector $\boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1$, proving the claim. $\square$
+Since $\mathbf{z}_2 = \boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1 + \mathbf{w}$ and $\mathbf{w}$ is independent of $\mathbf{z}_1$, conditioning on $\mathbf{z}_1$ simply shifts the mean of $\mathbf{w}$ by the deterministic vector $\boldsymbol{\Sigma}_{21}\boldsymbol{\Sigma}_{11}^{-1}\mathbf{z}_1$, proving the claim.
 
 We now derive the exact E-step moments and their numerically stable Woodbury formulation.
 
@@ -233,13 +231,13 @@ Then:
 1. The posterior distribution of $\mathbf{f}_k$ given $\tilde{\mathbf{x}}_k$ under $\boldsymbol{\theta}^{(t)}$ is Gaussian:
 
 $$
-\mathbf{f}_k \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)} \sim \mathcal{N}_m\!\left(\mathbf{m}_k^{(t)}, \mathbf{V}^{(t)}\right), \qquad \mathbf{m}_k^{(t)} = \mathbb{E}[\mathbf{f}_k \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}] = \boldsymbol{\beta}^{(t)}\tilde{\mathbf{x}}_k.
+\mathbf{f}_k \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)} \sim \mathcal{N}_m\left(\mathbf{m}_k^{(t)}, \mathbf{V}^{(t)}\right), \qquad \mathbf{m}_k^{(t)} = \mathbb{E}[\mathbf{f}_k \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}] = \boldsymbol{\beta}^{(t)}\tilde{\mathbf{x}}_k.
 $$
 
 2. The posterior second moment matrix is
 
 $$
-\mathbf{M}_k^{(t)} = \mathbb{E}\!\left[\mathbf{f}_k \mathbf{f}_k^\top \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}\right] = \mathbf{V}^{(t)} + \mathbf{m}_k^{(t)}(\mathbf{m}_k^{(t)})^\top.
+\mathbf{M}_k^{(t)} = \mathbb{E}\left[\mathbf{f}_k \mathbf{f}_k^\top \mid \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}\right] = \mathbf{V}^{(t)} + \mathbf{m}_k^{(t)}(\mathbf{m}_k^{(t)})^\top.
 $$
 
 3. Equivalently, via the Woodbury matrix identity,
@@ -252,23 +250,23 @@ $$
 
 $$
 \begin{aligned}
-Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) &= -\frac{n}{2}\ln|\boldsymbol{\Psi}| - \frac{1}{2}\sum_{k=1}^{n}\left[\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1} \tilde{\mathbf{x}}_k - 2\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{m}_k^{(t)} + \operatorname{tr}\!\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{M}_k^{(t)}\right)\right] + \text{const.}
+Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) &= -\frac{n}{2}\ln|\boldsymbol{\Psi}| - \frac{1}{2}\sum_{k=1}^{n}\left[\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1} \tilde{\mathbf{x}}_k - 2\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{m}_k^{(t)} + \mathrm{tr}\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{M}_k^{(t)}\right)\right] + \text{const.}
 \end{aligned}
 $$
 
-**Proof.** Drop the superscript $(t)$ temporarily for readability. Under the Gaussian generative model, $\tilde{\mathbf{x}}_k = \mathbf{L}\mathbf{f}_k + \boldsymbol{\varepsilon}_k$ with $\mathbf{f}_k \sim \mathcal{N}_m(\mathbf{0}_m, \mathbf{I}_m)$ independent of $\boldsymbol{\varepsilon}_k \sim \mathcal{N}_p(\mathbf{0}_p, \boldsymbol{\Psi})$. Because $(\tilde{\mathbf{x}}_k, \mathbf{f}_k)$ is a linear image of the jointly Gaussian vector $(\mathbf{f}_k, \boldsymbol{\varepsilon}_k)$, it is jointly Gaussian. By Proposition 1, $\operatorname{Cov}(\tilde{\mathbf{x}}_k) = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi} = \boldsymbol{\Sigma}$, $\operatorname{Cov}(\mathbf{f}_k) = \mathbf{I}_m$, and $\operatorname{Cov}(\tilde{\mathbf{x}}_k, \mathbf{f}_k) = \mathbf{L}$, so
+**Proof.** Drop the superscript $(t)$ temporarily for readability. Under the Gaussian generative model, $\tilde{\mathbf{x}}_k = \mathbf{L}\mathbf{f}_k + \boldsymbol{\varepsilon}_k$ with $\mathbf{f}_k \sim \mathcal{N}_m(\mathbf{0}_m, \mathbf{I}_m)$ independent of $\boldsymbol{\varepsilon}_k \sim \mathcal{N}_p(\mathbf{0}_p, \boldsymbol{\Psi})$. Because $(\tilde{\mathbf{x}}_k, \mathbf{f}_k)$ is a linear image of the jointly Gaussian vector $(\mathbf{f}_k, \boldsymbol{\varepsilon}_k)$, it is jointly Gaussian. By Proposition 1, $\mathrm{Cov}(\tilde{\mathbf{x}}_k) = \mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi} = \boldsymbol{\Sigma}$, $\mathrm{Cov}(\mathbf{f}_k) = \mathbf{I}_m$, and $\mathrm{Cov}(\tilde{\mathbf{x}}_k, \mathbf{f}_k) = \mathbf{L}$, so
 
 $$
-\begin{pmatrix} \tilde{\mathbf{x}}_k \\ \mathbf{f}_k \end{pmatrix} \sim \mathcal{N}_{p+m}\!\left( \begin{pmatrix} \mathbf{0}_p \\ \mathbf{0}_m \end{pmatrix}, \begin{pmatrix} \boldsymbol{\Sigma} & \mathbf{L} \\ \mathbf{L}^\top & \mathbf{I}_m \end{pmatrix} \right).
+\begin{pmatrix} \tilde{\mathbf{x}}_k \\ \mathbf{f}_k \end{pmatrix} \sim \mathcal{N}_{p+m}\left( \begin{pmatrix} \mathbf{0}_p \\ \mathbf{0}_m \end{pmatrix}, \begin{pmatrix} \boldsymbol{\Sigma} & \mathbf{L} \\ \mathbf{L}^\top & \mathbf{I}_m \end{pmatrix} \right).
 $$
 
 Applying Lemma 1 with $\mathbf{z}_1 = \tilde{\mathbf{x}}_k$, $\mathbf{z}_2 = \mathbf{f}_k$, $\boldsymbol{\Sigma}_{11} = \boldsymbol{\Sigma}$, $\boldsymbol{\Sigma}_{12} = \mathbf{L}$, $\boldsymbol{\Sigma}_{21} = \mathbf{L}^\top$, and $\boldsymbol{\Sigma}_{22} = \mathbf{I}_m$ immediately yields Claim 1:
 
 $$
-\mathbf{f}_k \mid \tilde{\mathbf{x}}_k \sim \mathcal{N}_m\!\left(\mathbf{L}^\top \boldsymbol{\Sigma}^{-1}\tilde{\mathbf{x}}_k,\ \mathbf{I}_m - \mathbf{L}^\top \boldsymbol{\Sigma}^{-1}\mathbf{L}\right) = \mathcal{N}_m\!\left(\boldsymbol{\beta}\tilde{\mathbf{x}}_k,\ \mathbf{V}\right).
+\mathbf{f}_k \mid \tilde{\mathbf{x}}_k \sim \mathcal{N}_m\left(\mathbf{L}^\top \boldsymbol{\Sigma}^{-1}\tilde{\mathbf{x}}_k,\ \mathbf{I}_m - \mathbf{L}^\top \boldsymbol{\Sigma}^{-1}\mathbf{L}\right) = \mathcal{N}_m\left(\boldsymbol{\beta}\tilde{\mathbf{x}}_k,\ \mathbf{V}\right).
 $$
 
-For Claim 2, the matrix identity $\operatorname{Cov}(\mathbf{u}) = \mathbb{E}[\mathbf{u}\mathbf{u}^\top] - \mathbb{E}[\mathbf{u}]\mathbb{E}[\mathbf{u}]^\top$ applied to the posterior law of $\mathbf{f}_k \mid \tilde{\mathbf{x}}_k$ gives $\mathbf{M}_k = \operatorname{Cov}(\mathbf{f}_k \mid \tilde{\mathbf{x}}_k) + \mathbf{m}_k\mathbf{m}_k^\top = \mathbf{V} + \mathbf{m}_k\mathbf{m}_k^\top$.
+For Claim 2, the matrix identity $\mathrm{Cov}(\mathbf{u}) = \mathbb{E}[\mathbf{u}\mathbf{u}^\top] - \mathbb{E}[\mathbf{u}]\mathbb{E}[\mathbf{u}]^\top$ applied to the posterior law of $\mathbf{f}_k \mid \tilde{\mathbf{x}}_k$ gives $\mathbf{M}_k = \mathrm{Cov}(\mathbf{f}_k \mid \tilde{\mathbf{x}}_k) + \mathbf{m}_k\mathbf{m}_k^\top = \mathbf{V} + \mathbf{m}_k\mathbf{m}_k^\top$.
 
 For Claim 3, expand the product $\mathbf{L}^\top \boldsymbol{\Psi}^{-1} \boldsymbol{\Sigma}$ using $\boldsymbol{\Sigma} = \boldsymbol{\Psi} + \mathbf{L}\mathbf{L}^\top$:
 
@@ -297,18 +295,18 @@ which simultaneously establishes $\boldsymbol{\beta} = \mathbf{V}\mathbf{L}^\top
 For Claim 4, expand the quadratic term inside $\ell_c(\mathbf{L}, \boldsymbol{\Psi})$:
 
 $$
-(\tilde{\mathbf{x}}_k - \mathbf{L}\mathbf{f}_k)^\top \boldsymbol{\Psi}^{-1} (\tilde{\mathbf{x}}_k - \mathbf{L}\mathbf{f}_k) = \tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1} \tilde{\mathbf{x}}_k - 2\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{f}_k + \operatorname{tr}\!\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{f}_k\mathbf{f}_k^\top\right),
+(\tilde{\mathbf{x}}_k - \mathbf{L}\mathbf{f}_k)^\top \boldsymbol{\Psi}^{-1} (\tilde{\mathbf{x}}_k - \mathbf{L}\mathbf{f}_k) = \tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1} \tilde{\mathbf{x}}_k - 2\tilde{\mathbf{x}}_k^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{f}_k + \mathrm{tr}\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{f}_k\mathbf{f}_k^\top\right),
 $$
 
-using the cyclic property $\mathbf{f}_k^\top \mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{f}_k = \operatorname{tr}(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{f}_k\mathbf{f}_k^\top)$. Taking conditional expectation $\mathbb{E}[\cdot \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}]$ and exploiting linearity of both expectation and trace replaces $\mathbf{f}_k$ by $\mathbf{m}_k^{(t)}$ and $\mathbf{f}_k\mathbf{f}_k^\top$ by $\mathbf{M}_k^{(t)}$, absorbing $\mathbb{E}[C(\mathbf{F}) \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}]$ into the additive constant. $\square$
+using the cyclic property $\mathbf{f}_k^\top \mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{f}_k = \mathrm{tr}(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{f}_k\mathbf{f}_k^\top)$. Taking conditional expectation $\mathbb{E}[\cdot \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}]$ and exploiting linearity of both expectation and trace replaces $\mathbf{f}_k$ by $\mathbf{m}_k^{(t)}$ and $\mathbf{f}_k\mathbf{f}_k^\top$ by $\mathbf{M}_k^{(t)}$, absorbing $\mathbb{E}[C(\mathbf{F}) \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}]$ into the additive constant.
 
 From a computational standpoint, Claim 3 replaces the $p \times p$ matrix inversion $(\mathbf{L}\mathbf{L}^\top + \boldsymbol{\Psi})^{-1}$ of cost $O(p^3)$ with the $m \times m$ Cholesky factorization of $\mathbf{I}_m + \mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}$ of cost $O(pm^2 + m^3)$, while guaranteeing symmetry and positive definiteness of $\mathbf{V}^{(t)}$ in floating-point arithmetic.
 
 ### 4.3 Derivation of the M-Step {#sec-m-step}
 
-The M-step maximizes $Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)})$ jointly over $\mathbf{L} \in \mathbb{R}^{p \times m}$ and diagonal $\boldsymbol{\Psi} = \operatorname{diag}(\psi_1, \dots, \psi_p) \succ \mathbf{0}$.
+The M-step maximizes $Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)})$ jointly over $\mathbf{L} \in \mathbb{R}^{p \times m}$ and diagonal $\boldsymbol{\Psi} = \mathrm{diag}(\psi_1, \dots, \psi_p) \succ \mathbf{0}$.
 
-**Theorem 2 (Exact M-Step Updates and Sufficient-Statistic Reduction).** Define the aggregate posterior sufficient moments
+**Theorem 2 (Exact M-Step updates and sufficient-statistic reduction).** Define the aggregate posterior sufficient moments
 
 $$
 \mathbf{C}_{xf}^{(t)} = \frac{1}{n}\sum_{k=1}^{n} \tilde{\mathbf{x}}_k (\mathbf{m}_k^{(t)})^\top = \mathbf{S}_n (\boldsymbol{\beta}^{(t)})^\top, \qquad \mathbf{C}_{ff}^{(t)} = \frac{1}{n}\sum_{k=1}^{n} \mathbf{M}_k^{(t)} = \mathbf{V}^{(t)} + \boldsymbol{\beta}^{(t)}\mathbf{S}_n (\boldsymbol{\beta}^{(t)})^\top.
@@ -321,7 +319,7 @@ $$
 $$
 
 $$
-\boldsymbol{\Psi}^{(t+1)} = \operatorname{diag}\!\left(\frac{1}{n}\sum_{k=1}^{n}\left(\tilde{\mathbf{x}}_k \tilde{\mathbf{x}}_k^\top - \mathbf{L}^{(t+1)}\mathbf{m}_k^{(t)}\tilde{\mathbf{x}}_k^\top\right)\right) = \operatorname{diag}\!\left(\mathbf{S}_n - \mathbf{L}^{(t+1)}\boldsymbol{\beta}^{(t)}\mathbf{S}_n\right).
+\boldsymbol{\Psi}^{(t+1)} = \mathrm{diag}\left(\frac{1}{n}\sum_{k=1}^{n}\left(\tilde{\mathbf{x}}_k \tilde{\mathbf{x}}_k^\top - \mathbf{L}^{(t+1)}\mathbf{m}_k^{(t)}\tilde{\mathbf{x}}_k^\top\right)\right) = \mathrm{diag}\left(\mathbf{S}_n - \mathbf{L}^{(t+1)}\boldsymbol{\beta}^{(t)}\mathbf{S}_n\right).
 $$
 
 Moreover, every diagonal entry of $\boldsymbol{\Psi}^{(t+1)}$ is nonnegative.
@@ -333,16 +331,16 @@ _Step 1 (Invertibility of $\mathbf{C}_{ff}^{(t)}$)._ By Theorem 1, $\mathbf{V}^{
 _Step 2 (Exact update for $\mathbf{L}$)._ Rewriting the expression for $Q$ from Theorem 1 using $\mathbf{S}_n$, $\mathbf{C}_{xf}^{(t)}$, and $\mathbf{C}_{ff}^{(t)}$ yields
 
 $$
-Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) = -\frac{n}{2}\ln|\boldsymbol{\Psi}| - \frac{n}{2}\operatorname{tr}\!\left(\boldsymbol{\Psi}^{-1}\mathbf{S}_n\right) + n\operatorname{tr}\!\left(\boldsymbol{\Psi}^{-1}\mathbf{L}(\mathbf{C}_{xf}^{(t)})^\top\right) - \frac{n}{2}\operatorname{tr}\!\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{C}_{ff}^{(t)}\right) + \text{const.}
+Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) = -\frac{n}{2}\ln|\boldsymbol{\Psi}| - \frac{n}{2}\mathrm{tr}\left(\boldsymbol{\Psi}^{-1}\mathbf{S}_n\right) + n\mathrm{tr}\left(\boldsymbol{\Psi}^{-1}\mathbf{L}(\mathbf{C}_{xf}^{(t)})^\top\right) - \frac{n}{2}\mathrm{tr}\left(\mathbf{L}^\top \boldsymbol{\Psi}^{-1}\mathbf{L}\,\mathbf{C}_{ff}^{(t)}\right) + \text{const.}
 $$
 
 Recall the standard matrix calculus identities for any compatible matrices $\mathbf{A}$ and symmetric $\mathbf{B}, \mathbf{C}$:
 
 $$
-\frac{\partial}{\partial \mathbf{L}}\operatorname{tr}\!\left(\mathbf{A}^\top \mathbf{L}\right) = \mathbf{A}, \qquad \frac{\partial}{\partial \mathbf{L}}\operatorname{tr}\!\left(\mathbf{L}^\top \mathbf{B}\mathbf{L}\mathbf{C}\right) = 2\mathbf{B}\mathbf{L}\mathbf{C}.
+\frac{\partial}{\partial \mathbf{L}}\mathrm{tr}\left(\mathbf{A}^\top \mathbf{L}\right) = \mathbf{A}, \qquad \frac{\partial}{\partial \mathbf{L}}\mathrm{tr}\left(\mathbf{L}^\top \mathbf{B}\mathbf{L}\mathbf{C}\right) = 2\mathbf{B}\mathbf{L}\mathbf{C}.
 $$
 
-Since $\operatorname{tr}(\boldsymbol{\Psi}^{-1}\mathbf{L}(\mathbf{C}_{xf}^{(t)})^\top) = \operatorname{tr}((\mathbf{C}_{xf}^{(t)})^\top \boldsymbol{\Psi}^{-1}\mathbf{L}) = \operatorname{tr}((\boldsymbol{\Psi}^{-1}\mathbf{C}_{xf}^{(t)})^\top \mathbf{L})$ and both $\boldsymbol{\Psi}^{-1}$ and $\mathbf{C}_{ff}^{(t)}$ are symmetric, differentiating $Q$ with respect to $\mathbf{L}$ gives
+Since $\mathrm{tr}(\boldsymbol{\Psi}^{-1}\mathbf{L}(\mathbf{C}_{xf}^{(t)})^\top) = \mathrm{tr}((\mathbf{C}_{xf}^{(t)})^\top \boldsymbol{\Psi}^{-1}\mathbf{L}) = \mathrm{tr}((\boldsymbol{\Psi}^{-1}\mathbf{C}_{xf}^{(t)})^\top \mathbf{L})$ and both $\boldsymbol{\Psi}^{-1}$ and $\mathbf{C}_{ff}^{(t)}$ are symmetric, differentiating $Q$ with respect to $\mathbf{L}$ gives
 
 $$
 \frac{\partial Q}{\partial \mathbf{L}} = n\boldsymbol{\Psi}^{-1}\mathbf{C}_{xf}^{(t)} - n\boldsymbol{\Psi}^{-1}\mathbf{L}\mathbf{C}_{ff}^{(t)} = n\boldsymbol{\Psi}^{-1}\left(\mathbf{C}_{xf}^{(t)} - \mathbf{L}\mathbf{C}_{ff}^{(t)}\right).
@@ -354,9 +352,9 @@ $$
 \mathbf{L}^{(t+1)}\mathbf{C}_{ff}^{(t)} = \mathbf{C}_{xf}^{(t)} \quad \Longleftrightarrow \quad \mathbf{L}^{(t+1)} = \mathbf{C}_{xf}^{(t)}\left(\mathbf{C}_{ff}^{(t)}\right)^{-1}.
 $$
 
-Because $\mathbf{L}^{(t+1)}$ is independent of $\boldsymbol{\Psi}$, and because the Hessian of $-Q$ with respect to $\operatorname{vec}(\mathbf{L})$ is $n(\mathbf{C}_{ff}^{(t)} \otimes \boldsymbol{\Psi}^{-1}) \succ \mathbf{0}$, $\mathbf{L}^{(t+1)}$ is the unique global maximizer of $Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)})$ over $\mathbf{L}$ for every $\boldsymbol{\Psi} \succ \mathbf{0}$.
+Because $\mathbf{L}^{(t+1)}$ is independent of $\boldsymbol{\Psi}$, and because the Hessian of $-Q$ with respect to $\mathrm{vec}(\mathbf{L})$ is $n(\mathbf{C}_{ff}^{(t)} \otimes \boldsymbol{\Psi}^{-1}) \succ \mathbf{0}$, $\mathbf{L}^{(t+1)}$ is the unique global maximizer of $Q(\mathbf{L}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)})$ over $\mathbf{L}$ for every $\boldsymbol{\Psi} \succ \mathbf{0}$.
 
-_Step 3 (Exact update for $\boldsymbol{\Psi}$)._ Substituting $\mathbf{L} = \mathbf{L}^{(t+1)}$ into $Q$ and writing $\boldsymbol{\Psi} = \operatorname{diag}(\psi_1, \dots, \psi_p)$ separates $Q$ into $p$ independent scalar objectives, one per diagonal entry $\psi_i > 0$:
+_Step 3 (Exact update for $\boldsymbol{\Psi}$)._ Substituting $\mathbf{L} = \mathbf{L}^{(t+1)}$ into $Q$ and writing $\boldsymbol{\Psi} = \mathrm{diag}(\psi_1, \dots, \psi_p)$ separates $Q$ into $p$ independent scalar objectives, one per diagonal entry $\psi_i > 0$:
 
 $$
 Q(\mathbf{L}^{(t+1)}, \boldsymbol{\Psi} \mid \boldsymbol{\theta}^{(t)}) = -\frac{n}{2}\sum_{i=1}^{p}\left(\ln \psi_i + \frac{d_i}{\psi_i}\right) + \text{const.},
@@ -391,7 +389,7 @@ $$
 Extracting the diagonal yields
 
 $$
-\boldsymbol{\Psi}^{(t+1)} = \operatorname{diag}\!\left(\mathbf{S}_n - \mathbf{L}^{(t+1)}\boldsymbol{\beta}^{(t)}\mathbf{S}_n\right),
+\boldsymbol{\Psi}^{(t+1)} = \mathrm{diag}\left(\mathbf{S}_n - \mathbf{L}^{(t+1)}\boldsymbol{\beta}^{(t)}\mathbf{S}_n\right),
 $$
 
 whose $i$-th entry equals $(\mathbf{S}_n)_{ii} - \sum_{j=1}^{m} (\mathbf{L}^{(t+1)})_{ij}(\mathbf{C}_{xf}^{(t)})_{ij}$.
@@ -399,10 +397,10 @@ whose $i$-th entry equals $(\mathbf{S}_n)_{ii} - \sum_{j=1}^{m} (\mathbf{L}^{(t+
 _Step 5 (Nonnegativity of $\psi_i^{(t+1)}$)._ Let $\boldsymbol{\ell}_i^{(t+1)\top}$ denote the $i$-th row of $\mathbf{L}^{(t+1)}$. Expanding the expected squared residual for coordinate $i$ produces
 
 $$
-\frac{1}{n}\sum_{k=1}^{n} \mathbb{E}\!\left[\left(\tilde{x}_{ki} - \boldsymbol{\ell}_i^{(t+1)\top}\mathbf{f}_k\right)^2 \,\middle|\, \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}\right] = (\mathbf{D}^{(t+1)})_{ii} = \psi_i^{(t+1)}.
+\frac{1}{n}\sum_{k=1}^{n} \mathbb{E}\left[\left(\tilde{x}_{ki} - \boldsymbol{\ell}_i^{(t+1)\top}\mathbf{f}_k\right)^2 \,\middle|\, \tilde{\mathbf{x}}_k; \boldsymbol{\theta}^{(t)}\right] = (\mathbf{D}^{(t+1)})_{ii} = \psi_i^{(t+1)}.
 $$
 
-Since the integrand is a square of a real-valued random variable, every expectation in the average is nonnegative, so $\psi_i^{(t+1)} \ge 0$. $\square$
+Since the integrand is a square of a real-valued random variable, every expectation in the average is nonnegative, so $\psi_i^{(t+1)} \ge 0$.
 
 Two remarks clarify the structure and numerical behavior of Theorem 2:
 
@@ -439,23 +437,23 @@ where $H(\boldsymbol{\theta} \mid \boldsymbol{\theta}^{(t)}) = -\mathbb{E}_{\mat
 $$
 \begin{aligned}
 \ell(\boldsymbol{\theta}^{(t+1)}) - \ell(\boldsymbol{\theta}^{(t)}) &= \left[Q(\boldsymbol{\theta}^{(t+1)} \mid \boldsymbol{\theta}^{(t)}) - Q(\boldsymbol{\theta}^{(t)} \mid \boldsymbol{\theta}^{(t)})\right] \\
-&\quad + \mathbb{E}_{\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}}\!\left[\ln \frac{p(\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)})}{p(\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t+1)})}\right].
+&\quad + \mathbb{E}_{\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}}\left[\ln \frac{p(\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)})}{p(\mathbf{F} \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t+1)})}\right].
 \end{aligned}
 $$
 
 The first bracketed term is nonnegative by definition of the M-step maximization: $Q(\boldsymbol{\theta}^{(t+1)} \mid \boldsymbol{\theta}^{(t)}) \ge Q(\boldsymbol{\theta}^{(t)} \mid \boldsymbol{\theta}^{(t)})$. The second term is the Kullback-Leibler divergence $D_{\mathrm{KL}}(p(\cdot \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t)}) \,\|\, p(\cdot \mid \tilde{\mathbf{X}}; \boldsymbol{\theta}^{(t+1)}))$, which is nonnegative by Jensen's inequality applied to the strictly concave function $\ln(\cdot)$:
 
 $$
--\mathbb{E}_{p^{(t)}}\!\left[\ln \frac{p^{(t+1)}(\mathbf{F})}{p^{(t)}(\mathbf{F})}\right] \ge -\ln \mathbb{E}_{p^{(t)}}\!\left[\frac{p^{(t+1)}(\mathbf{F})}{p^{(t)}(\mathbf{F})}\right] = -\ln \int p^{(t+1)}(\mathbf{F})\,\mathrm{d}\mathbf{F} = -\ln(1) = 0.
+-\mathbb{E}_{p^{(t)}}\left[\ln \frac{p^{(t+1)}(\mathbf{F})}{p^{(t)}(\mathbf{F})}\right] \ge -\ln \mathbb{E}_{p^{(t)}}\left[\frac{p^{(t+1)}(\mathbf{F})}{p^{(t)}(\mathbf{F})}\right] = -\ln \int p^{(t+1)}(\mathbf{F})\,\mathrm{d}\mathbf{F} = -\ln(1) = 0.
 $$
 
-Therefore $\ell(\boldsymbol{\theta}^{(t+1)}) - \ell(\boldsymbol{\theta}^{(t)}) \ge 0$. $\square$
+Therefore $\ell(\boldsymbol{\theta}^{(t+1)}) - \ell(\boldsymbol{\theta}^{(t)}) \ge 0$.
 
-When $\mathbf{S}_n \succ \mathbf{0}$, the observed-data log-likelihood is bounded above by the saturated Gaussian log-likelihood $-\frac{np}{2}\ln(2\pi) - \frac{n}{2}(\ln|\mathbf{S}_n| + p)$. Consequently, the monotone sequence $\{\ell(\boldsymbol{\theta}^{(t)})\}$ converges to a finite limit, and under standard regularity conditions the iterates converge to a stationary point of $\ell(\boldsymbol{\theta})$ satisfying the first-order MLE equations $\operatorname{diag}(\hat{\boldsymbol{\Sigma}}) = \operatorname{diag}(\mathbf{S}_n)$ and $\hat{\boldsymbol{\Sigma}}^{-1}(\mathbf{S}_n - \hat{\boldsymbol{\Sigma}})\hat{\boldsymbol{\Sigma}}^{-1}\hat{\mathbf{L}} = \mathbf{0}$.
+When $\mathbf{S}_n \succ \mathbf{0}$, the observed-data log-likelihood is bounded above by the saturated Gaussian log-likelihood $-\frac{np}{2}\ln(2\pi) - \frac{n}{2}(\ln|\mathbf{S}_n| + p)$. Consequently, the monotone sequence $\{\ell(\boldsymbol{\theta}^{(t)})\}$ converges to a finite limit, and under standard regularity conditions the iterates converge to a stationary point of $\ell(\boldsymbol{\theta})$ satisfying the first-order MLE equations $\mathrm{diag}(\hat{\boldsymbol{\Sigma}}) = \mathrm{diag}(\mathbf{S}_n)$ and $\hat{\boldsymbol{\Sigma}}^{-1}(\mathbf{S}_n - \hat{\boldsymbol{\Sigma}})\hat{\boldsymbol{\Sigma}}^{-1}\hat{\mathbf{L}} = \mathbf{0}$.
 
 ## 5. Orthogonal factor rotation {#sec-rotation}
 
-Because $\hat{\mathbf{L}}$ is only unique up to orthogonal transformation $\hat{\mathbf{L}}^* = \hat{\mathbf{L}}\mathbf{T}$ with $\mathbf{T} \in \mathcal{O}(m)$ (Proposition 2), raw maximum likelihood loadings frequently spread moderate weights across multiple factors, hindering substantive interpretation. Factor rotation selects $\mathbf{T} \in \mathcal{O}(m)$ to approximate Thurstone's **simple structure**, wherein each variable loads heavily on at most one factor and close to zero on the remaining factors.
+Because $\hat{\mathbf{L}}$ is only unique up to orthogonal transformation $\hat{\mathbf{L}}^{\ast} = \hat{\mathbf{L}}\mathbf{T}$ with $\mathbf{T} \in \mathcal{O}(m)$ (Proposition 2), raw maximum likelihood loadings frequently spread moderate weights across multiple factors, hindering substantive interpretation. Factor rotation selects $\mathbf{T} \in \mathcal{O}(m)$ to approximate Thurstone's **simple structure**, wherein each variable loads heavily on at most one factor and close to zero on the remaining factors.
 
 The most widely used orthogonal criterion is Kaiser's **Varimax** objective. Given row-normalized loadings $\mathbf{A} \in \mathbb{R}^{p \times m}$ with entries $a_{ij} = \hat{\ell}_{ij} / \hat{h}_i$ (Kaiser normalization, ensuring equal weight across variables with differing communalities), define $\mathbf{B} = \mathbf{A}\mathbf{T}$. Varimax maximizes the sum across factors of the sample variances of squared loadings:
 
@@ -469,11 +467,11 @@ $$
 \mathbf{G}^{(r)} = \mathbf{B}^{(r)} \odot \left((\mathbf{B}^{(r)})^{\odot 2} - \frac{1}{p}\mathbf{1}_p\mathbf{1}_p^\top (\mathbf{B}^{(r)})^{\odot 2}\right),
 $$
 
-form the SVD $\mathbf{A}^\top \mathbf{G}^{(r)} = \mathbf{U}\mathbf{D}\mathbf{W}^\top$, and update $\mathbf{T}^{(r+1)} = \mathbf{U}\mathbf{W}^\top$. After convergence, rescaling rows back by $\hat{h}_i$ yields the rotated loadings $\hat{\mathbf{L}}^* = \hat{\mathbf{L}}\mathbf{T}^*$.
+form the SVD $\mathbf{A}^\top \mathbf{G}^{(r)} = \mathbf{U}\mathbf{D}\mathbf{W}^\top$, and update $\mathbf{T}^{(r+1)} = \mathbf{U}\mathbf{W}^\top$. After convergence, rescaling rows back by $\hat{h}_i$ yields the rotated loadings $\hat{\mathbf{L}}^{\ast} = \hat{\mathbf{L}}\mathbf{T}^{\ast}$.
 
 ## 6. Factor scoring {#sec-scoring}
 
-Once $(\hat{\boldsymbol{\mu}}, \hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})$ have been estimated (and optionally rotated to $\hat{\mathbf{L}}^*$), applied analyses often require individual latent factor estimates $\hat{\mathbf{f}}_k \in \mathbb{R}^m$ for each observation $\tilde{\mathbf{x}}_k = \mathbf{x}_k - \hat{\boldsymbol{\mu}}$. Two classical linear estimators dominate practice.
+Once $(\hat{\boldsymbol{\mu}}, \hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})$ have been estimated (and optionally rotated to $\hat{\mathbf{L}}^{\ast}$), applied analyses often require individual latent factor estimates $\hat{\mathbf{f}}_k \in \mathbb{R}^m$ for each observation $\tilde{\mathbf{x}}_k = \mathbf{x}_k - \hat{\boldsymbol{\mu}}$. Two classical linear estimators dominate practice.
 
 ### 6.1 Thomson's regression estimator {#sec-thomson}
 
@@ -487,7 +485,7 @@ Thomson's estimator coincides identically with the E-step posterior mean $\mathb
 
 ### 6.2 Bartlett's weighted least squares estimator {#sec-bartlett}
 
-Treating $\mathbf{f}_k$ instead as a fixed unknown parameter vector in the heteroscedastic linear model $\tilde{\mathbf{x}}_k = \hat{\mathbf{L}}\mathbf{f}_k + \boldsymbol{\varepsilon}_k$ with $\operatorname{Cov}(\boldsymbol{\varepsilon}_k) = \hat{\boldsymbol{\Psi}}$, minimizing the weighted least squares criterion $(\tilde{\mathbf{x}}_k - \hat{\mathbf{L}}\mathbf{f}_k)^\top \hat{\boldsymbol{\Psi}}^{-1}(\tilde{\mathbf{x}}_k - \hat{\mathbf{L}}\mathbf{f}_k)$ with respect to $\mathbf{f}_k$ yields **Bartlett's factor score**:
+Treating $\mathbf{f}_k$ instead as a fixed unknown parameter vector in the heteroscedastic linear model $\tilde{\mathbf{x}}_k = \hat{\mathbf{L}}\mathbf{f}_k + \boldsymbol{\varepsilon}_k$ with $\mathrm{Cov}(\boldsymbol{\varepsilon}_k) = \hat{\boldsymbol{\Psi}}$, minimizing the weighted least squares criterion $(\tilde{\mathbf{x}}_k - \hat{\mathbf{L}}\mathbf{f}_k)^\top \hat{\boldsymbol{\Psi}}^{-1}(\tilde{\mathbf{x}}_k - \hat{\mathbf{L}}\mathbf{f}_k)$ with respect to $\mathbf{f}_k$ yields **Bartlett's factor score**:
 
 $$
 \hat{\mathbf{f}}_k^{\mathrm{WLS}} = \left(\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\hat{\mathbf{L}}\right)^{-1}\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\tilde{\mathbf{x}}_k,
@@ -496,7 +494,7 @@ $$
 assuming $\hat{\mathbf{L}}$ has full column rank $m$. Conditioning on $\mathbf{f}_k$,
 
 $$
-\mathbb{E}\!\left[\hat{\mathbf{f}}_k^{\mathrm{WLS}} \,\middle|\, \mathbf{f}_k\right] = \left(\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\hat{\mathbf{L}}\right)^{-1}\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\hat{\mathbf{L}}\mathbf{f}_k = \mathbf{f}_k,
+\mathbb{E}\left[\hat{\mathbf{f}}_k^{\mathrm{WLS}} \,\middle|\, \mathbf{f}_k\right] = \left(\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\hat{\mathbf{L}}\right)^{-1}\hat{\mathbf{L}}^\top \hat{\boldsymbol{\Psi}}^{-1}\hat{\mathbf{L}}\mathbf{f}_k = \mathbf{f}_k,
 $$
 
 so Bartlett's estimator is conditionally unbiased (and by the Gauss-Markov theorem achieves minimum variance among all conditionally unbiased linear estimators), at the cost of slightly higher unconditional mean squared error than Thomson's estimator.
@@ -514,10 +512,10 @@ $$
 Identifiability requires $\nu \ge 0$, and goodness-of-fit testing requires $\nu > 0$. Comparing the saturated log-likelihood $\ell(\mathbf{S}_n)$ to the fitted factor log-likelihood $\ell(\hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})$ produces the likelihood ratio discrepancy
 
 $$
-D_n = \frac{2}{n}\left(\ell(\mathbf{S}_n) - \ell(\hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})\right) = \ln|\hat{\boldsymbol{\Sigma}}| - \ln|\mathbf{S}_n| + \operatorname{tr}\!\left(\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{S}_n\right) - p \ge 0.
+D_n = \frac{2}{n}\left(\ell(\mathbf{S}_n) - \ell(\hat{\mathbf{L}}, \hat{\boldsymbol{\Psi}})\right) = \ln|\hat{\boldsymbol{\Sigma}}| - \ln|\mathbf{S}_n| + \mathrm{tr}\left(\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{S}_n\right) - p \ge 0.
 $$
 
-At an exact interior MLE, $\operatorname{tr}(\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{S}_n) = p$, reducing $D_n$ to $\ln|\hat{\boldsymbol{\Sigma}}| - \ln|\mathbf{S}_n|$. To improve finite-sample chi-square accuracy, Bartlett introduced the adjusted test statistic
+At an exact interior MLE, $\mathrm{tr}(\hat{\boldsymbol{\Sigma}}^{-1}\mathbf{S}_n) = p$, reducing $D_n$ to $\ln|\hat{\boldsymbol{\Sigma}}| - \ln|\mathbf{S}_n|$. To improve finite-sample chi-square accuracy, Bartlett introduced the adjusted test statistic
 
 $$
 T = \left(n - 1 - \frac{2p + 4m + 5}{6}\right) D_n \xrightarrow{d} \chi^2_\nu \qquad \text{under } H_0 \text{ as } n \to \infty.
@@ -533,7 +531,7 @@ Although Principal Component Analysis (PCA) and Factor Analysis both reduce dime
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | Statistical formulation | Generative latent-variable model $\mathbf{x} = \boldsymbol{\mu} + \mathbf{L}\mathbf{f} + \boldsymbol{\varepsilon}$ | Deterministic variance-maximizing orthogonal projection $\mathbf{z} = \mathbf{W}^\top(\mathbf{x} - \boldsymbol{\mu})$ |
 | Variance modeled        | Separates shared variance (communality $h_i^2$) from unique error ($\psi_i$)                                       | Captures total variance of all observed variables indiscriminately                                                    |
-| Noise assumption        | Diagonal heteroscedastic specific variance $\boldsymbol{\Psi} = \operatorname{diag}(\psi_1, \dots, \psi_p)$        | No explicit noise model (isotropic $\boldsymbol{\Psi} = \sigma^2\mathbf{I}_p$ in Probabilistic PCA)                   |
+| Noise assumption        | Diagonal heteroscedastic specific variance $\boldsymbol{\Psi} = \mathrm{diag}(\psi_1, \dots, \psi_p)$        | No explicit noise model (isotropic $\boldsymbol{\Psi} = \sigma^2\mathbf{I}_p$ in Probabilistic PCA)                   |
 | Scale invariance        | Scale-equivariant under arbitrary diagonal rescaling $\mathbf{D}\mathbf{x}$                                        | Sensitive to variable scaling unless standardized beforehand                                                          |
 | Nesting of components   | Changing $m$ alters all estimated factor loadings                                                                  | Top $m$ principal components are nested subsets of the top $m+1$ components                                           |
 | Rotational freedom      | Orthogonal rotations $\mathbf{L}\mathbf{T}$ preserve model fit identically                                         | Rotating principal axes destroys sequential variance-maximization ordering                                            |
@@ -547,13 +545,28 @@ Sampling adequacy diagnostics confirm strong factorability: the Kaiser-Meyer-Olk
 
 ![Monotonic log-likelihood trajectory and convergence rate of EM under Principal Component and random initializations](assets/em-convergence.png)
 
-As predicted by Theorem 3, the EM algorithm exhibits strictly monotonic ascent of the observed-data log-likelihood under both Principal Component initialization (converging in $42$ iterations to $\ell^* = -18700.4348$ at relative tolerance $10^{-10}$) and random initialization (converging in $53$ iterations to the exact same optimum $\ell^* = -18700.4348$). By contrast, Principal Component factor extraction achieves a substantially lower log-likelihood ($\ell_{\mathrm{PC}} = -18878.0223$) and a much larger sample covariance residual ($\|\mathbf{S}_n - \hat{\boldsymbol{\Sigma}}_{\mathrm{PC}}\|_F = 43.3403$ versus $\|\mathbf{S}_n - \hat{\boldsymbol{\Sigma}}_{\mathrm{EM}}\|_F = 6.3725$).
+As predicted by Theorem 3, the EM algorithm exhibits strictly monotonic ascent of the observed-data log-likelihood under both Principal Component initialization (converging in $42$ iterations to $\ell^{\ast} = -18700.4348$ at relative tolerance $10^{-10}$) and random initialization (converging in $53$ iterations to the exact same optimum $\ell^{\ast} = -18700.4348$).
+
+To illustrate empirically why Principal Component extraction is unsuitable as a final estimator ([Section 3.1](#sec-pc-method)), the table below contrasts converged EM MLE against unstandardized Principal Component extraction at the true factor dimension $m = 3$.
+
+| Validation metric ($m = 3$) | EM MLE | Principal Component FA |
+| ---------------------------- | ------------------------------------ | ------------------------------------ |
+| Observed log-likelihood $\ell$ | $-18700.43$ | $-18878.02$ |
+| Sample covariance residual $\lVert\mathbf{S}_n - \hat{\boldsymbol{\Sigma}}\rVert_F$ | $6.37$ | $43.34$ |
+| Correlation residual $\lVert\mathbf{R}_n - \hat{\mathbf{R}}\rVert_F$ | $0.0526$ | $0.3821$ ($7.3\times$ larger) |
+| Standardized uniqueness MAE (mean bias) | $0.0239$ ($+0.0009$) | $0.0866$ ($-0.0866$) |
+| Bartlett LRT discrepancy $T$ ($\nu = 12$) | $11.88$ ($p = 0.456$) | $363.01$ ($p = 2.52 \times 10^{-70}$) |
+| Correlation residual under $20\times$ rescaling of 2 variables | $0.0526$ (exact invariance) | $0.5803$ ($11.0\times$ larger) |
+
+![Diagnostic comparison of EM MLE and Principal Component factor extraction: correlation residuals, specific variance underestimation, and scale-invariance stress test](assets/em-vs-pc-validation.png)
+
+Three structural failure modes of Principal Component extraction are immediately visible. First, because PC extraction minimizes total rank-$m$ error while ignoring $\boldsymbol{\Psi}$, it inflates communalities to fit diagonal variance, leaving systematic off-diagonal correlation residuals ($7.3\times$ larger in Frobenius norm than EM) and failing the goodness-of-fit test catastrophically ($T = 363.01$, $p = 2.52 \times 10^{-70}$). Second, it systematically underestimates every variable's specific variance $\psi_i$ (mean standardized bias $-0.0866$, compared to $+0.0009$ for EM). Third, rescaling two variables (`probability` and `vocabulary`) by a factor $s \in \{1, 2, 5, 10, 20\}$ leaves EM's correlation residual strictly unchanged at $0.0526$ (confirming Proposition 3), whereas PC's residual degrades monotonically from $0.3821$ to $0.5803$.
 
 ![Comparison of standardized ground-truth loadings, unrotated EM estimates, and Varimax-rotated EM estimates](assets/loadings-comparison.png)
 
 Illustrating Proposition 2 and [Section 5](#sec-rotation), unrotated EM loadings reproduce $\hat{\boldsymbol{\Sigma}}$ accurately but mix the three cognitive domains across all factors. Applying Kaiser-normalized Varimax rotation recovers the sparse ground-truth structure with Tucker congruence coefficients $\phi = (0.9988, 0.9983, 0.9983)$ (mean $\bar{\phi} = 0.9985$). Thomson and Bartlett factor scores agree closely across all three recovered factors (pairwise correlations $0.9990$, $0.9995$, and $0.9992$), while unit tests confirm exact conditional unbiasedness of Bartlett's estimator and lower unconditional MSE for Thomson's estimator.
 
-| Candidate $m$ | Degrees of freedom $\nu$ | Log-likelihood $\ell^*$ | Bartlett LRT $T$ | $p$-value               | Decision ($\alpha = 0.05$) |
+| Candidate $m$ | Degrees of freedom $\nu$ | Log-likelihood $\ell^{\ast}$ | Bartlett LRT $T$ | $p$-value               | Decision ($\alpha = 0.05$) |
 | ------------- | ------------------------ | ----------------------- | ---------------- | ----------------------- | -------------------------- |
 | $1$           | $27$                     | $-19646.03$             | $1885.75$        | $< 10^{-300}$           | Reject                     |
 | $2$           | $19$                     | $-19171.79$             | $944.91$         | $3.01 \times 10^{-188}$ | Reject                     |

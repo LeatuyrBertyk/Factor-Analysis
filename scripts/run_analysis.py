@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -44,252 +43,6 @@ def configure_matplotlib() -> None:
             "axes.spines.right": False,
         }
     )
-
-
-def plot_generative_model_diagram(output_path: Path) -> None:
-    """Render a publication-grade schematic of the Orthogonal Factor Model and EM loop."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.3), gridspec_kw={"width_ratios": [1.15, 1.0]})
-
-    # Panel A: Graphical Model
-    ax = axes[0]
-    ax.set_xlim(0, 10)
-    ax.set_ylim(0, 7.2)
-    ax.axis("off")
-    ax.set_title("(a) Orthogonal Factor Generative Model", pad=8)
-
-    # Plate box for k = 1..n
-    plate = mpatches.FancyBboxPatch(
-        (0.4, 0.4),
-        9.1,
-        6.1,
-        boxstyle="round,pad=0.15,rounding_size=0.25",
-        linewidth=1.2,
-        edgecolor="#475569",
-        facecolor="#F8FAFC",
-        linestyle="--",
-    )
-    ax.add_patch(plate)
-    ax.text(9.2, 0.65, r"$k = 1, \dots, n$", ha="right", va="bottom", fontsize=9.5, color="#334155")
-
-    # Latent factor nodes f_1, ..., f_m
-    f_xs = [2.2, 5.0, 7.8]
-    f_labels = [r"$F_1$", r"$F_2$", r"$F_m$"]
-    for x, label in zip(f_xs, f_labels, strict=True):
-        circ = mpatches.Circle((x, 5.35), 0.58, facecolor="#DBEAFE", edgecolor="#1D4ED8", lw=1.6)
-        ax.add_patch(circ)
-        ax.text(
-            x,
-            5.35,
-            label,
-            ha="center",
-            va="center",
-            fontsize=11,
-            fontweight="bold",
-            color="#1E3A8A",
-        )
-    ax.text(6.4, 5.35, r"$\cdots$", ha="center", va="center", fontsize=13, color="#1E3A8A")
-    ax.text(
-        5.0,
-        6.22,
-        r"Latent common factors  $\mathbf{f}_k \sim \mathcal{N}_m(\mathbf{0}, \mathbf{I}_m)$",
-        ha="center",
-        va="center",
-        fontsize=9.2,
-        color="#1E3A8A",
-    )
-
-    # Observed variable nodes x_1, ..., x_p
-    x_xs = [1.8, 3.9, 6.1, 8.2]
-    x_labels = [r"$X_1$", r"$X_2$", r"$X_3$", r"$X_p$"]
-    for x, label in zip(x_xs, x_labels, strict=True):
-        rect = mpatches.FancyBboxPatch(
-            (x - 0.52, 2.55),
-            1.04,
-            0.85,
-            boxstyle="round,pad=0.05,rounding_size=0.15",
-            facecolor="#E2E8F0",
-            edgecolor="#0F172A",
-            lw=1.5,
-        )
-        ax.add_patch(rect)
-        ax.text(
-            x,
-            2.97,
-            label,
-            ha="center",
-            va="center",
-            fontsize=10.5,
-            fontweight="bold",
-            color="#0F172A",
-        )
-    ax.text(7.15, 2.97, r"$\cdots$", ha="center", va="center", fontsize=13, color="#0F172A")
-
-    # Arrows from F to X (loading matrix L)
-    for fx in f_xs:
-        for xx in x_xs:
-            ax.annotate(
-                "",
-                xy=(xx, 3.45),
-                xytext=(fx, 4.75),
-                arrowprops={"arrowstyle": "->", "color": "#64748B", "lw": 1.0, "alpha": 0.72},
-            )
-    ax.text(
-        5.0,
-        4.12,
-        r"Loadings $\mathbf{L} \in \mathbb{R}^{p \times m}$",
-        ha="center",
-        va="center",
-        fontsize=9.2,
-        bbox={
-            "boxstyle": "round,pad=0.22",
-            "facecolor": "white",
-            "edgecolor": "#CBD5E1",
-            "alpha": 0.95,
-        },
-    )
-
-    # Specific error nodes eps_1, ..., eps_p
-    e_labels = [r"$\varepsilon_1$", r"$\varepsilon_2$", r"$\varepsilon_3$", r"$\varepsilon_p$"]
-    for xx, elab in zip(x_xs, e_labels, strict=True):
-        circ = mpatches.Circle((xx, 1.48), 0.40, facecolor="#FEF3C7", edgecolor="#B45309", lw=1.4)
-        ax.add_patch(circ)
-        ax.text(xx, 1.48, elab, ha="center", va="center", fontsize=10, color="#78350F")
-        ax.annotate(
-            "",
-            xy=(xx, 2.52),
-            xytext=(xx, 1.90),
-            arrowprops={"arrowstyle": "->", "color": "#B45309", "lw": 1.25},
-        )
-    ax.text(
-        4.4,
-        0.58,
-        r"Unique errors $\varepsilon_k \sim \mathcal{N}_p(\mathbf{0}, \Psi)$, "
-        r"$\Psi = \mathrm{diag}(\psi_1,\dots,\psi_p)$",
-        ha="center",
-        va="bottom",
-        fontsize=8.5,
-        color="#78350F",
-    )
-
-    # Panel B: EM Algorithm Cycle
-    ax2 = axes[1]
-    ax2.set_xlim(0, 10)
-    ax2.set_ylim(0, 7.2)
-    ax2.axis("off")
-    ax2.set_title("(b) Expectation-Maximization Estimation Loop", pad=8)
-
-    boxes = [
-        (
-            5.0,
-            5.85,
-            8.2,
-            1.15,
-            "#F1F5F9",
-            "#334155",
-            "1. Initialize Parameters",
-            r"Compute $\mathbf{S}_n = \frac{1}{n}\sum_k \tilde{\mathbf{x}}_k "
-            r"\tilde{\mathbf{x}}_k^\top$; set $(\mathbf{L}^{(0)}, \Psi^{(0)})$",
-        ),
-        (
-            5.0,
-            3.95,
-            8.2,
-            1.45,
-            "#DBEAFE",
-            "#1D4ED8",
-            "2. E-Step (Posterior Moments via Woodbury)",
-            r"$\mathbf{V}^{(t)} = (\mathbf{I}_m + \mathbf{L}^{(t)\top}(\Psi^{(t)})^{-1}"
-            r"\mathbf{L}^{(t)})^{-1}$,  $\beta^{(t)} = \mathbf{V}^{(t)}\mathbf{L}^{(t)\top}"
-            r"(\Psi^{(t)})^{-1}$",
-        ),
-        (
-            5.0,
-            1.95,
-            8.2,
-            1.45,
-            "#DCFCE7",
-            "#15803D",
-            "3. M-Step (Closed-Form Parameter Update)",
-            r"$\mathbf{L}^{(t+1)} = \mathbf{C}_{xf}\mathbf{C}_{ff}^{-1}$,   "
-            r"$\Psi^{(t+1)} = \mathrm{diag}(\mathbf{S}_n - "
-            r"\mathbf{L}^{(t+1)}\mathbf{C}_{xf}^\top)$",
-        ),
-    ]
-    for cx, cy, w, h, fc, ec, title, body in boxes:
-        patch = mpatches.FancyBboxPatch(
-            (cx - w / 2, cy - h / 2),
-            w,
-            h,
-            boxstyle="round,pad=0.1,rounding_size=0.22",
-            facecolor=fc,
-            edgecolor=ec,
-            lw=1.5,
-        )
-        ax2.add_patch(patch)
-        ax2.text(
-            cx,
-            cy + h * 0.19,
-            title,
-            ha="center",
-            va="center",
-            fontsize=9.8,
-            fontweight="bold",
-            color=ec,
-        )
-        ax2.text(cx, cy - h * 0.21, body, ha="center", va="center", fontsize=8.5, color="#0F172A")
-
-    # Downward arrows
-    ax2.annotate(
-        "",
-        xy=(5.0, 4.74),
-        xytext=(5.0, 5.22),
-        arrowprops={"arrowstyle": "->", "lw": 1.6, "color": "#334155"},
-    )
-    ax2.annotate(
-        "",
-        xy=(5.0, 2.74),
-        xytext=(5.0, 3.18),
-        arrowprops={"arrowstyle": "->", "lw": 1.6, "color": "#1D4ED8"},
-    )
-
-    # Feedback arrow from M-step back to E-step
-    ax2.annotate(
-        "",
-        xy=(9.25, 3.95),
-        xytext=(9.25, 1.95),
-        arrowprops={
-            "arrowstyle": "->",
-            "lw": 1.6,
-            "color": "#0F766E",
-            "connectionstyle": "arc3,rad=-0.42",
-        },
-    )
-    ax2.text(
-        9.85,
-        2.95,
-        "Iterate until\n" + r"$\Delta \ell \leq \mathrm{tol}$",
-        ha="center",
-        va="center",
-        fontsize=8.3,
-        color="#0F766E",
-        rotation=90,
-    )
-
-    # Bottom convergence note
-    ax2.text(
-        5.0,
-        0.55,
-        r"Guaranteed monotonicity: $\ell(\mathbf{L}^{(t+1)}, \Psi^{(t+1)}) "
-        r"\geq \ell(\mathbf{L}^{(t)}, \Psi^{(t)})$",
-        ha="center",
-        va="center",
-        fontsize=9.2,
-        bbox={"boxstyle": "round,pad=0.28", "facecolor": "#FEF9C3", "edgecolor": "#CA8A04"},
-    )
-
-    fig.tight_layout()
-    fig.savefig(output_path, bbox_inches="tight")
-    plt.close(fig)
 
 
 def plot_em_convergence(
@@ -454,6 +207,113 @@ def plot_model_selection(
     plt.close(fig)
 
 
+def plot_em_vs_pc_validation(
+    feature_names: list[str],
+    res_em_corr: np.ndarray,
+    res_pc_corr: np.ndarray,
+    psi_true_std: np.ndarray,
+    psi_em_std: np.ndarray,
+    psi_pc_std: np.ndarray,
+    scale_factors: list[float],
+    em_scale_corr_err: list[float],
+    pc_scale_corr_err: list[float],
+    output_path: Path,
+) -> None:
+    """Visualize why Principal Component extraction underperforms EM MLE."""
+    fig, axes = plt.subplots(2, 2, figsize=(10.6, 8.2))
+
+    short_labels = [
+        "Calc",
+        "LinAlg",
+        "Prob",
+        "Read",
+        "Essay",
+        "Vocab",
+        "Geom",
+        "Mech",
+        "Visual",
+    ]
+    vmax = float(max(np.max(np.abs(res_em_corr)), np.max(np.abs(res_pc_corr))))
+
+    # Panel (a): EM residual correlation heatmap
+    ax0 = axes[0, 0]
+    ax0.imshow(np.abs(res_em_corr), cmap="YlOrRd", vmin=0.0, vmax=vmax)
+    ax0.set_title(
+        f"(a) EM MLE Residual  ($\\|\\mathbf{{R}}_n - \\hat{{\\mathbf{{R}}}}\\|_F = "
+        f"{np.linalg.norm(res_em_corr, 'fro'):.3f}$)",
+        pad=8,
+        fontsize=10,
+    )
+    ax0.set_xticks(range(len(short_labels)))
+    ax0.set_xticklabels(short_labels, rotation=40, ha="right", fontsize=8.5)
+    ax0.set_yticks(range(len(short_labels)))
+    ax0.set_yticklabels(short_labels, fontsize=8.5)
+
+    # Panel (b): PC residual correlation heatmap
+    ax1 = axes[0, 1]
+    im1 = ax1.imshow(np.abs(res_pc_corr), cmap="YlOrRd", vmin=0.0, vmax=vmax)
+    ax1.set_title(
+        f"(b) PC FA Residual  ($\\|\\mathbf{{R}}_n - \\hat{{\\mathbf{{R}}}}\\|_F = "
+        f"{np.linalg.norm(res_pc_corr, 'fro'):.3f}$)",
+        pad=8,
+        fontsize=10,
+    )
+    ax1.set_xticks(range(len(short_labels)))
+    ax1.set_xticklabels(short_labels, rotation=40, ha="right", fontsize=8.5)
+    ax1.set_yticks(range(len(short_labels)))
+    ax1.set_yticklabels(short_labels, fontsize=8.5)
+    cbar = fig.colorbar(im1, ax=[ax0, ax1], fraction=0.025, pad=0.03, shrink=0.92)
+    cbar.set_label(r"Absolute correlation residual $|(\mathbf{R}_n - \hat{\mathbf{R}})_{ij}|$")
+
+    # Panel (c): Specific variance bias (standardized uniqueness psi_i / s_ii)
+    ax2 = axes[1, 0]
+    idx = np.arange(len(feature_names))
+    w = 0.27
+    ax2.bar(idx - w, psi_true_std, width=w, color="#64748B", label="Ground truth")
+    ax2.bar(idx, psi_em_std, width=w, color="#1D4ED8", label="EM MLE")
+    ax2.bar(idx + w, psi_pc_std, width=w, color="#DC2626", alpha=0.85, label="PC FA")
+    ax2.set_xticks(idx)
+    ax2.set_xticklabels(short_labels, rotation=35, ha="right", fontsize=8.5)
+    ax2.set_ylabel(r"Standardized uniqueness $\psi_i / \sigma_i^2$")
+    ax2.set_title("(c) Specific Variance Underestimation in PC FA", pad=8, fontsize=10)
+    ax2.set_ylim(0.0, 0.44)
+    ax2.grid(axis="y", alpha=0.28, linestyle=":")
+    ax2.legend(frameon=True, facecolor="white", fontsize=8.5, loc="upper left", ncol=3)
+
+    # Panel (d): Scale-invariance stress test (correlation residual norm vs unit multiplier)
+    ax3 = axes[1, 1]
+    ax3.plot(
+        scale_factors,
+        em_scale_corr_err,
+        marker="o",
+        lw=2.3,
+        color="#1D4ED8",
+        label="EM MLE (scale-equivariant)",
+    )
+    ax3.plot(
+        scale_factors,
+        pc_scale_corr_err,
+        marker="s",
+        lw=2.3,
+        ls="--",
+        color="#DC2626",
+        label="PC FA (scale-sensitive)",
+    )
+    ax3.set_xscale("log")
+    ax3.set_xticks(scale_factors)
+    ax3.set_xticklabels([f"{int(s)}×" for s in scale_factors])
+    ax3.set_ylim(0.0, max(pc_scale_corr_err) * 1.15)
+    ax3.set_xlabel("Unit multiplier $s$ applied to 2 variables")
+    ax3.set_ylabel(r"Correlation residual $\|\mathbf{R}_n - \hat{\mathbf{R}}\|_F$")
+    ax3.set_title("(d) Scale-Invariance Stress Test", pad=8, fontsize=10)
+    ax3.grid(alpha=0.28, linestyle=":")
+    ax3.legend(frameon=True, facecolor="white", fontsize=8.5, loc="upper left")
+
+    fig.subplots_adjust(hspace=0.34, wspace=0.28, right=0.88)
+    fig.savefig(output_path, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     configure_matplotlib()
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
@@ -481,8 +341,9 @@ def main() -> None:
     pc_fa = PrincipalComponentFA(n_factors=m_true, use_correlation=False).fit(X)
     pc_corr = PrincipalComponentFA(n_factors=m_true, use_correlation=True).fit(X)
 
-    # 3. Rotate EM loadings via Varimax & align to ground truth
+    # 3. Rotate EM and PC loadings via Varimax & align to ground truth
     rot_em = em_pc.rotate(method="varimax", normalize=True)
+    rot_pc = pc_fa.rotate(method="varimax", normalize=True)
     # Standardize loadings by sample std for interpretable correlation-scale comparison
     sample_std = np.sqrt(np.diag(em_pc.sample_cov_))
     true_std = np.sqrt(np.diag(L_true @ L_true.T + np.diag(psi_true)))
@@ -491,7 +352,10 @@ def main() -> None:
     L_rot_std_raw = rot_em.loadings / sample_std[:, None]
     L_rot_std_aligned, congruences, perm = tucker_congruence(L_rot_std_raw, L_true_std)
 
-    # Covariance reconstruction error (Frobenius norm)
+    L_pc_rot_std = rot_pc.loadings / sample_std[:, None]
+    _, pc_congruences, _ = tucker_congruence(L_pc_rot_std, L_true_std)
+
+    # Covariance & correlation reconstruction error (Frobenius norm)
     sigma_true = L_true @ L_true.T + np.diag(psi_true)
     frob_em_vs_s = float(np.linalg.norm(em_pc.residual_covariance(), ord="fro"))
     frob_pc_vs_s = float(np.linalg.norm(pc_fa.residual_covariance(), ord="fro"))
@@ -501,6 +365,49 @@ def main() -> None:
     frob_pc_vs_true = float(
         np.linalg.norm(pc_fa.reconstructed_covariance() - sigma_true, ord="fro")
     )
+
+    # Correlation-scale residuals (scale-free residual comparison)
+    inv_std = np.diag(1.0 / sample_std)
+    res_em_corr = inv_std @ em_pc.residual_covariance() @ inv_std
+    res_pc_corr = inv_std @ pc_fa.residual_covariance() @ inv_std
+    frob_em_corr = float(np.linalg.norm(res_em_corr, ord="fro"))
+    frob_pc_corr = float(np.linalg.norm(res_pc_corr, ord="fro"))
+
+    # Specific variance accuracy (standardized uniqueness psi_i / s_ii)
+    psi_true_std = psi_true / (true_std**2)
+    psi_em_std = em_pc.specific_variances_ / (sample_std**2)
+    psi_pc_std = pc_fa.specific_variances_ / (sample_std**2)
+    psi_mae_em = float(np.mean(np.abs(psi_em_std - psi_true_std)))
+    psi_mae_pc = float(np.mean(np.abs(psi_pc_std - psi_true_std)))
+    psi_bias_em = float(np.mean(psi_em_std - psi_true_std))
+    psi_bias_pc = float(np.mean(psi_pc_std - psi_true_std))
+
+    # Goodness-of-fit LRT discrepancy at m = 3 for EM vs PC
+    lrt_em_3 = likelihood_ratio_test(
+        em_pc.sample_cov_, em_pc.loadings_, em_pc.specific_variances_, n
+    )
+    lrt_pc_3 = likelihood_ratio_test(
+        pc_fa.sample_cov_, pc_fa.loadings_, pc_fa.specific_variances_, n
+    )
+
+    # Scale-invariance stress test: rescale two variables (vocabulary & probability)
+    scale_factors = [1.0, 2.0, 5.0, 10.0, 20.0]
+    em_scale_corr_err: list[float] = []
+    pc_scale_corr_err: list[float] = []
+    for s in scale_factors:
+        mult = np.ones(p, dtype=float)
+        mult[2] = s  # probability
+        mult[5] = s  # vocabulary
+        X_s = X * mult[None, :]
+        inv_std_s = np.diag(1.0 / (sample_std * mult))
+
+        em_s = FactorAnalysisEM(n_factors=m_true, max_iter=1500, tol=1e-10, init="pc").fit(X_s)
+        pc_s = PrincipalComponentFA(n_factors=m_true, use_correlation=False).fit(X_s)
+
+        err_em = float(np.linalg.norm(inv_std_s @ em_s.residual_covariance() @ inv_std_s, "fro"))
+        err_pc = float(np.linalg.norm(inv_std_s @ pc_s.residual_covariance() @ inv_std_s, "fro"))
+        em_scale_corr_err.append(err_em)
+        pc_scale_corr_err.append(err_pc)
 
     # 4. Model selection across m = 1, 2, 3, 4
     lrt_records: list[dict[str, float]] = []
@@ -528,7 +435,6 @@ def main() -> None:
     ]
 
     # 6. Render publication-quality figures to docs/assets/
-    plot_generative_model_diagram(ASSETS_DIR / "orthogonal-factor-model.png")
     plot_em_convergence(em_pc, em_rand, ASSETS_DIR / "em-convergence.png")
     plot_loadings_comparison(
         feature_names,
@@ -541,6 +447,18 @@ def main() -> None:
     )
     plot_model_selection(
         pc_corr.eigenvalues_, lrt_records, ASSETS_DIR / "model-selection-diagnostics.png"
+    )
+    plot_em_vs_pc_validation(
+        feature_names,
+        res_em_corr,
+        res_pc_corr,
+        psi_true_std,
+        psi_em_std,
+        psi_pc_std,
+        scale_factors,
+        em_scale_corr_err,
+        pc_scale_corr_err,
+        ASSETS_DIR / "em-vs-pc-validation.png",
     )
 
     # 7. Print summary table for reproducibility and reporting
@@ -562,11 +480,23 @@ def main() -> None:
     )
     print(f"PC FA (covariance)            : ll={pc_fa.log_likelihood_:.4f}")
     print(f"||S_n - Sigma_hat||_F         : EM={frob_em_vs_s:.4f} vs PC={frob_pc_vs_s:.4f}")
+    print(f"||R_n - R_hat||_F (corr)      : EM={frob_em_corr:.4f} vs PC={frob_pc_corr:.4f}")
     print(f"||Sigma_true - Sigma_hat||_F  : EM={frob_em_vs_true:.4f} vs PC={frob_pc_vs_true:.4f}")
     print(
-        f"Tucker congruence (Varimax)   : {np.round(congruences, 4)} "
-        f"(mean={np.mean(congruences):.4f})"
+        f"Uniqueness MAE / Bias (std)   : EM={psi_mae_em:.4f} ({psi_bias_em:+.4f}) "
+        f"vs PC={psi_mae_pc:.4f} ({psi_bias_pc:+.4f})"
     )
+    print(
+        f"Goodness-of-fit LRT (m=3)     : EM T={lrt_em_3.statistic:.2f} (p={lrt_em_3.p_value:.4f}) "
+        f"vs PC T={lrt_pc_3.statistic:.2f} (p={lrt_pc_3.p_value:.3e})"
+    )
+    print(
+        f"Tucker congruence (Varimax)   : EM={np.mean(congruences):.4f} "
+        f"vs PC={np.mean(pc_congruences):.4f}"
+    )
+    print("Scale-invariance stress test (||R_n - R_hat||_F across unit multipliers):")
+    for s, e_em, e_pc in zip(scale_factors, em_scale_corr_err, pc_scale_corr_err, strict=True):
+        print(f"  s={s:4.1f}x -> EM={e_em:.4f} | PC={e_pc:.4f}")
     print(f"Thomson-Bartlett score corr   : {np.round(score_corr, 4)}")
     print("\nLikelihood Ratio Test across candidate m:")
     print(pd.DataFrame(lrt_records).to_string(index=False))

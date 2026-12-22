@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 624" width="980" height="624" role="img" aria-labelledby="title desc">
+  <title id="title">Factor analysis reading pipeline</title>
+  <desc id="desc">Compact roadmap separating the core estimation pipeline (generative model, PC dead-end vs MLE, EM loop, and Varimax rotation) from optional downstream topics (factor scoring, model selection, and FA vs PCA comparison).</desc>
+
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+      .math { font-family: "STIX Two Text", "Latin Modern Roman", Georgia, "Times New Roman", serif; }
+      .h1 { font-size: 16.5px; font-weight: 700; fill: #0F172A; letter-spacing: -0.2px; }
+      .h2-side { font-size: 14px; font-weight: 600; fill: #334155; }
+      .sub-side { font-size: 11px; fill: #64748B; }
+      .sec { font-size: 11px; font-weight: 600; fill: #64748B; }
+      .sec-blue { font-size: 11px; font-weight: 600; fill: #1D4ED8; }
+      .sec-teal { font-size: 11px; font-weight: 600; fill: #0F766E; }
+      .sec-violet { font-size: 11px; font-weight: 600; fill: #6D28D9; }
+      .sec-cyan { font-size: 11px; font-weight: 600; fill: #0369A1; }
+      .sec-amber { font-size: 11px; font-weight: 600; fill: #B45309; }
+      .title { font-size: 14px; font-weight: 600; fill: #0F172A; }
+      .title-sm { font-size: 13px; font-weight: 600; fill: #0F172A; }
+      .body { font-size: 12px; fill: #475569; }
+      .body-xs { font-size: 11.2px; fill: #475569; }
+      .chip-txt { font-size: 11px; font-weight: 600; fill: #334155; }
+      .eq { font-size: 13px; fill: #0F172A; }
+      .eq-xs { font-size: 12px; fill: #0F172A; }
+      .tag-red { font-size: 11.2px; font-weight: 600; fill: #991B1B; }
+      .tag-amber { font-size: 11.2px; font-weight: 600; fill: #92400E; }
+      .tag-teal { font-size: 11.2px; font-weight: 600; fill: #0F766E; }
+    </style>
+
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="114%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.6" flood-color="#0F172A" flood-opacity="0.055"/>
+    </filter>
+
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="0" y="0" width="980" height="624" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+
+  <!-- Left panel header -->
+  <text x="30" y="35" class="sans h1">Core estimation pipeline</text>
+
+  <!-- Subtle vertical divider -->
+  <line x1="674" y1="20" x2="674" y2="600" stroke="#E2E8F0" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+  <!-- ==================== 1. MODEL & TARGET ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="92" y="54" width="490" height="76" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  </g>
+  <text x="112" y="76" class="sans title">Orthogonal factor model</text>
+  <text x="564" y="76" text-anchor="end" class="sans sec">Sec. 1–2</text>
+  <text x="112" y="101" class="math eq">
+    <tspan font-weight="700">x</tspan> = <tspan font-style="italic" font-weight="700">μ</tspan> + <tspan font-weight="700">Lf</tspan> + <tspan font-style="italic" font-weight="700">ε</tspan>
+    <tspan dx="12" class="sans body">→</tspan>
+    <tspan dx="10" class="sans body">fit</tspan>
+    <tspan dx="6" font-weight="700">Σ</tspan> = <tspan font-weight="700">LL</tspan><tspan dy="-4" font-size="9.5">⊤</tspan><tspan dy="4"> + </tspan><tspan font-weight="700">Ψ</tspan>
+    <tspan dx="8" class="sans body">to sample</tspan>
+    <tspan dx="5" font-weight="700">S</tspan><tspan dy="3" font-size="9.5">n</tspan>
+  </text>
+
+  <!-- Fork arrows -->
+  <path d="M 260 130 L 260 146 L 160 146 L 160 162" fill="none" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#arr-muted)"/>
+  <path d="M 414 130 L 414 146 L 482 146 L 482 162" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- ==================== 2A. PC METHOD (DEAD-END) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="30" y="168" width="260" height="114" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+  </g>
+  <text x="48" y="191" class="sans title">Principal component</text>
+  <text x="272" y="191" text-anchor="end" class="sans sec">Sec. 3.1</text>
+  <text x="48" y="213" class="sans body">Closed-form top-<tspan class="math" font-style="italic">m</tspan> eigenpairs of <tspan class="math" font-weight="700">S</tspan><tspan class="math" dy="2.5" font-size="9">n</tspan><tspan dy="-2.5">.</tspan></text>
+
+  <rect x="46" y="227" width="228" height="40" rx="6" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="58" y="244" class="sans tag-red">✕ Not scale-invariant, ignores Ψ</text>
+  <text x="58" y="260" class="sans body" fill="#991B1B">Discarded as final estimator</text>
+
+  <!-- ==================== 2B. MLE (MAIN PATH) ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="320" y="168" width="324" height="114" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.4"/>
+  </g>
+  <text x="338" y="191" class="sans title">Maximum likelihood (MLE)</text>
+  <text x="626" y="191" text-anchor="end" class="sans sec-blue">Sec. 3.2</text>
+  <text x="338" y="213" class="math eq">
+    max ℓ(<tspan font-weight="700">L</tspan>, <tspan font-weight="700">Ψ</tspan>) = −(n/2)(ln|<tspan font-weight="700">Σ</tspan>| + tr(<tspan font-weight="700">Σ</tspan><tspan dy="-4" font-size="9">−1</tspan><tspan dy="4" font-weight="700">S</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5">))</tspan>
+  </text>
+
+  <rect x="336" y="227" width="292" height="40" rx="6" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="348" y="244" class="sans tag-amber">No closed-form solution</text>
+  <text x="348" y="260" class="sans body" fill="#92400E">L and Ψ couple in Σ⁻¹ → solve via EM</text>
+
+  <!-- Dashed warm-start from PC to EM -->
+  <path d="M 160 282 L 160 318" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-muted)"/>
+  <text x="168" y="305" class="sans sec">optional init</text>
+
+  <!-- Main arrow MLE -> EM -->
+  <path d="M 482 282 L 482 318" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="472" y="305" text-anchor="end" class="sans sec-blue">add latent fₖ → complete-data ℓc (Sec. 4.1)</text>
+
+  <!-- ==================== 3. EM LOOP ==================== -->
+  <rect x="30" y="324" width="614" height="162" rx="12" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="48" y="346" class="sans title" fill="#0F766E">Expectation-Maximization loop</text>
+  <text x="626" y="346" text-anchor="end" class="sans sec-teal">Sec. 4.2–4.4</text>
+
+  <!-- E-step -->
+  <g filter="url(#card-shadow)">
+    <rect x="46" y="358" width="268" height="82" rx="8" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/>
+  </g>
+  <text x="60" y="378" class="sans title" fill="#1D4ED8">E-step</text>
+  <text x="300" y="378" text-anchor="end" class="sans sec">posterior moments</text>
+  <text x="60" y="401" class="math eq">
+    <tspan font-weight="700">V</tspan> = (<tspan font-weight="700">I</tspan> + <tspan font-weight="700">L</tspan><tspan dy="-4" font-size="9">⊤</tspan><tspan dy="4" font-weight="700">Ψ</tspan><tspan dy="-4" font-size="9">−1</tspan><tspan dy="4" font-weight="700">L</tspan>)<tspan dy="-4" font-size="9">−1</tspan><tspan dy="4">,</tspan>
+    <tspan dx="8" font-style="italic" font-weight="700">β</tspan> = <tspan font-weight="700">VL</tspan><tspan dy="-4" font-size="9">⊤</tspan><tspan dy="4" font-weight="700">Ψ</tspan><tspan dy="-4" font-size="9">−1</tspan>
+  </text>
+  <text x="60" y="424" class="math eq">
+    <tspan font-weight="700">C</tspan><tspan dy="2.5" font-size="9">xf</tspan><tspan dy="-2.5"> = </tspan><tspan font-weight="700">S</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5" font-style="italic" font-weight="700">β</tspan><tspan dy="-4" font-size="9">⊤</tspan><tspan dy="4">,</tspan>
+    <tspan dx="10" font-weight="700">C</tspan><tspan dy="2.5" font-size="9">ff</tspan><tspan dy="-2.5"> = </tspan><tspan font-weight="700">V</tspan> + <tspan font-style="italic" font-weight="700">β</tspan><tspan font-weight="700">S</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5" font-style="italic" font-weight="700">β</tspan><tspan dy="-4" font-size="9">⊤</tspan>
+  </text>
+
+  <!-- E -> M arrow -->
+  <path d="M 314 399 L 352 399" fill="none" stroke="#0F766E" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- M-step -->
+  <g filter="url(#card-shadow)">
+    <rect x="358" y="358" width="270" height="82" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.2"/>
+  </g>
+  <text x="372" y="378" class="sans title" fill="#047857">M-step</text>
+  <text x="614" y="378" text-anchor="end" class="sans sec">closed-form update</text>
+  <text x="372" y="401" class="math eq">
+    <tspan font-weight="700">L</tspan><tspan dy="-4" font-size="9">(t+1)</tspan><tspan dy="4"> = </tspan><tspan font-weight="700">C</tspan><tspan dy="2.5" font-size="9">xf</tspan><tspan dy="-2.5"> (</tspan><tspan font-weight="700">C</tspan><tspan dy="2.5" font-size="9">ff</tspan><tspan dy="-2.5">)</tspan><tspan dy="-4" font-size="9">−1</tspan>
+  </text>
+  <text x="372" y="424" class="math eq">
+    <tspan font-weight="700">Ψ</tspan><tspan dy="-4" font-size="9">(t+1)</tspan><tspan dy="4"> = diag( </tspan><tspan font-weight="700">S</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5"> − </tspan><tspan font-weight="700">L</tspan><tspan dy="-4" font-size="9">(t+1)</tspan><tspan dy="4" font-style="italic" font-weight="700">β</tspan><tspan font-weight="700">S</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5"> )</tspan>
+  </text>
+
+  <!-- Feedback loop arrow -->
+  <path d="M 493 440 L 493 465 L 180 465 L 180 446" fill="none" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <rect x="208" y="454" width="258" height="21" rx="10.5" fill="#FFFFFF" stroke="#99F6E4"/>
+  <text x="337" y="468" text-anchor="middle" class="sans tag-teal">Repeat until Δℓ ≤ tol (monotonic ascent)</text>
+
+  <!-- Arrow EM -> Rotation -->
+  <path d="M 337 486 L 337 518" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="348" y="506" class="sans sec">converged MLE parameters</text>
+
+  <!-- ==================== 4. VARIMAX ROTATION ==================== -->
+  <g filter="url(#card-shadow)">
+    <rect x="92" y="524" width="490" height="72" rx="10" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.4"/>
+  </g>
+  <text x="112" y="548" class="sans title" fill="#6D28D9">Orthogonal Varimax rotation</text>
+  <text x="564" y="548" text-anchor="end" class="sans sec-violet">Sec. 5</text>
+  <text x="112" y="574" class="sans body">
+    Rotate
+    <tspan dx="4" class="math eq"><tspan font-weight="700">L</tspan><tspan dy="-4" font-size="9">*</tspan><tspan dy="4"> = </tspan><tspan font-weight="700">LT</tspan></tspan>
+    <tspan dx="6">(T ∈ O(m)) for sparse, interpretable loadings.</tspan>
+  </text>
+
+  <!-- ==================== RIGHT SIDEBAR: DOWNSTREAM & DIAGNOSTICS ==================== -->
+  <text x="702" y="31" class="sans h2-side">Downstream topics</text>
+  <text x="702" y="46" class="sans sub-side">Independent modules after fitting</text>
+
+  <!-- Subtle connector bus from fitted model (L*, Ψ) to Scoring & Diagnostics -->
+  <path d="M 582 560 L 656 560 L 656 154 L 696 154" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-muted)"/>
+  <path d="M 656 350 L 696 350" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-muted)"/>
+
+  <!-- Card A: Factor scoring -->
+  <g filter="url(#card-shadow)">
+    <rect x="702" y="64" width="250" height="184" rx="10" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.3"/>
+    <rect x="702" y="64" width="4.5" height="184" rx="2.2" fill="#0284C7"/>
+  </g>
+  <text x="720" y="87" class="sans title">Factor scoring</text>
+  <rect x="890" y="72" width="48" height="19" rx="9.5" fill="#F0F9FF"/>
+  <text x="914" y="85" text-anchor="middle" class="sans sec-cyan">Sec. 6</text>
+  <text x="720" y="106" class="sans body-xs">Infer individual latent factors <tspan class="math" font-weight="700">f̂</tspan><tspan class="math" dy="2" font-size="8.5">k</tspan><tspan dy="-2">:</tspan></text>
+
+  <!-- Thomson sub-tile -->
+  <rect x="718" y="117" width="220" height="54" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="728" y="135" class="sans title-sm">Thomson</text>
+  <text x="928" y="135" text-anchor="end" class="sans body-xs" fill="#0369A1">min MSE</text>
+  <text x="728" y="158" class="math eq-xs">
+    <tspan font-weight="700">f̂</tspan><tspan dy="2.5" font-size="8.5">k</tspan><tspan dy="-2.5"> = </tspan><tspan font-style="italic" font-weight="700">β</tspan><tspan font-weight="700"> x̃</tspan><tspan dy="2.5" font-size="8.5">k</tspan>
+    <tspan dx="8" class="sans body-xs">(posterior mean)</tspan>
+  </text>
+
+  <!-- Bartlett sub-tile -->
+  <rect x="718" y="180" width="220" height="54" rx="7" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="728" y="198" class="sans title-sm">Bartlett</text>
+  <text x="928" y="198" text-anchor="end" class="sans body-xs" fill="#0369A1">unbiased WLS</text>
+  <text x="728" y="221" class="math eq-xs">
+    <tspan font-weight="700">f̂</tspan><tspan dy="2.5" font-size="8.5">k</tspan><tspan dy="-2.5"> = (</tspan><tspan font-weight="700">L</tspan><tspan dy="-4" font-size="8">⊤</tspan><tspan dy="4" font-weight="700">Ψ</tspan><tspan dy="-4" font-size="8">−1</tspan><tspan dy="4" font-weight="700">L</tspan>)<tspan dy="-4" font-size="8">−1</tspan><tspan dy="4" font-weight="700">L</tspan><tspan dy="-4" font-size="8">⊤</tspan><tspan dy="4" font-weight="700">Ψ</tspan><tspan dy="-4" font-size="8">−1</tspan><tspan dy="4" font-weight="700">x̃</tspan><tspan dy="2.5" font-size="8.5">k</tspan>
+  </text>
+
+  <!-- Card B: Model selection & diagnostics -->
+  <g filter="url(#card-shadow)">
+    <rect x="702" y="266" width="250" height="162" rx="10" fill="#FFFFFF" stroke="#FDE68A" stroke-width="1.3"/>
+    <rect x="702" y="266" width="4.5" height="162" rx="2.2" fill="#D97706"/>
+  </g>
+  <text x="720" y="289" class="sans title">Model selection</text>
+  <rect x="882" y="274" width="56" height="19" rx="9.5" fill="#FFFBEB"/>
+  <text x="910" y="287" text-anchor="middle" class="sans sec-amber">Sec. 7.1</text>
+  <text x="720" y="308" class="sans body-xs">Choose <tspan class="math" font-style="italic">m</tspan> and validate fit:</text>
+
+  <!-- Primary LRT tile -->
+  <rect x="718" y="319" width="220" height="46" rx="7" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="728" y="337" class="sans title-sm" fill="#92400E">Bartlett χ² LRT</text>
+  <text x="728" y="355" class="math eq-xs">T ~ χ<tspan dy="-3.5" font-size="8">2</tspan><tspan dy="6" font-size="8">ν</tspan><tspan dy="-2.5">,  ν = ½[(p−m)</tspan><tspan dy="-3.5" font-size="8">2</tspan><tspan dy="3.5">−p−m] &gt; 0</tspan></text>
+
+  <!-- 3 compact diagnostic chips -->
+  <rect x="718" y="375" width="66" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="751" y="391" text-anchor="middle" class="sans chip-txt">KMO</text>
+  <text x="751" y="404" text-anchor="middle" class="sans sub-side">adequacy</text>
+
+  <rect x="791" y="375" width="76" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="829" y="391" text-anchor="middle" class="sans chip-txt">Sphericity</text>
+  <text x="829" y="404" text-anchor="middle" class="sans sub-side">R ≠ I</text>
+
+  <rect x="874" y="375" width="64" height="36" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="906" y="391" text-anchor="middle" class="sans chip-txt">Scree</text>
+  <text x="906" y="404" text-anchor="middle" class="sans sub-side">λ &gt; 1</text>
+
+  <!-- Card C: FA vs PCA -->
+  <g filter="url(#card-shadow)">
+    <rect x="702" y="446" width="250" height="150" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.3"/>
+    <rect x="702" y="446" width="4.5" height="150" rx="2.2" fill="#475569"/>
+  </g>
+  <text x="720" y="469" class="sans title">FA vs. PCA</text>
+  <rect x="882" y="454" width="56" height="19" rx="9.5" fill="#F1F5F9"/>
+  <text x="910" y="467" text-anchor="middle" class="sans sec">Sec. 7.2</text>
+
+  <!-- Clean 2-col mini comparison table -->
+  <line x1="718" y1="482" x2="938" y2="482" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="720" y="497" class="sans sub-side" font-weight="700">Factor analysis</text>
+  <text x="836" y="497" class="sans sub-side" font-weight="700">PCA</text>
+
+  <rect x="718" y="505" width="220" height="24" rx="4" fill="#F8FAFC"/>
+  <text x="724" y="521" class="sans body-xs">Shared variance</text>
+  <text x="836" y="521" class="sans body-xs">Total variance</text>
+
+  <text x="724" y="544" class="sans body-xs">Diagonal noise Ψ</text>
+  <text x="836" y="544" class="sans body-xs">No noise model</text>
+
+  <rect x="718" y="553" width="220" height="24" rx="4" fill="#F8FAFC"/>
+  <text x="724" y="569" class="sans body-xs">Scale-equivariant</text>
+  <text x="836" y="569" class="sans body-xs">Scale-sensitive</text>
+</svg>
