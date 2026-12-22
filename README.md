@@ -81,7 +81,7 @@ PYTHONPATH=src python3 scripts/run_analysis.py
 | ------------------------------------------------------------------------------------------- | --------------------------------- | -------------------- | ---------------------- |
 | Iterations to converge ($\text{tol} = 10^{-10}$)                                            | $42$                              | $53$                 | Closed-form            |
 | Observed log-likelihood $\ell^*$                                                            | $-18700.43$                       | $-18700.43$          | $-18878.02$            |
-| Sample covariance residual $\lVert\mathbf{S}_n - \hat{\boldsymbol{\Sigma}}\rVert_F$         | $6.37$                            | $6.37$               | $43.34$                |
+| Sample covariance residual $\lVert\mathbf{S}_n - \hat{\mathbf{\Sigma}}\rVert_F$         | $6.37$                            | $6.37$               | $43.34$                |
 | Correlation residual $\lVert\mathbf{R}_n - \hat{\mathbf{R}}\rVert_F$                        | $0.0526$                          | $0.0526$             | $0.3821$ ($7.3\times$) |
 | Standardized uniqueness MAE (mean bias)                                                     | $0.0239$ ($+0.0009$)              | $0.0239$ ($+0.0009$) | $0.0866$ ($-0.0866$)   |
 | Bartlett LRT fit at $m = 3$ ($\nu = 12$)                                                    | $T = 11.88$ ($p = 0.456$)         | $T = 11.88$ ($p = 0.456$) | $T = 363.01$ ($p = 2.5\times 10^{-70}$) |
