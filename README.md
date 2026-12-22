@@ -2,7 +2,7 @@
 
 > A self mathematical report and Python implementation of the classical **Orthogonal Factor Model**, featuring Maximum Likelihood Estimation (MLE) via the Expectation-Maximization (EM) algorithm, Principal Component factor extraction, Kaiser-normalized Varimax rotation, Thomson and Bartlett factor scoring, and statistical diagnostics.
 
-The full theoretical treatment, including explicit derivations of the E-step posterior moments, M-step closed-form matrix calculus updates, and monotonic ascent proof, is provided in the [Technical Report](docs/main.md).
+The full theoretical treatment, including explicit derivations of the E-step posterior moments, M-step closed-form matrix calculus updates, and monotonic ascent proof, is provided in the [Technical Report](docs/main.pdf).
 
 ![Schematic of the Orthogonal Factor Model and the EM estimation loop](docs/assets/orthogonal-factor-model.png)
 
