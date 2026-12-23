@@ -28,7 +28,7 @@ git clone https://github.com/LeatuyrBertyk/Factor-Analysis.git
 cd Factor-Analysis
 ```
 
-All packaging metadata, runtime dependencies, and optional development dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Requires **Python 3.10+**.
+All packaging metadata and dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Core modules require **Python 3.10+** (`numpy`, `scipy`, `pandas`, and `matplotlib`).
 
 Set up a local environment with **one** of the following:
 
