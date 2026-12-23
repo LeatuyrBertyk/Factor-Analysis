@@ -21,12 +21,14 @@ The diagram below summarizes the core estimation flow (left) and separates optio
 
 ## Installation
 
-Requires Python 3.10 or newer. Clone the repository and set up a local environment with **one** of the following:
+Requires Python 3.10 or newer. Clone the repository:
 
 ```bash
 git clone https://github.com/LeatuyrBertyk/Factor-Analysis.git
 cd Factor-Analysis
 ```
+
+Set up a local environment with **one** of the following:
 
 <details open>
 <summary><b>pip / venv (Recommended)</b></summary>
