@@ -19,14 +19,16 @@ The diagram below summarizes the core estimation flow (left) and separates optio
 - `diagnostics`: Bartlett-corrected chi-square Likelihood Ratio Test for selecting the latent dimension $m$, Kaiser-Meyer-Olkin (KMO) sampling adequacy, Bartlett's test of sphericity, and Tucker's congruence coefficient with optimal column alignment.
 - `data`: Deterministic generator for heterogeneous-scale Gaussian factor datasets with CSV export and ground-truth metadata.
 
-## Installation
+## Getting started
 
-Requires Python 3.10 or newer. Clone the repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/LeatuyrBertyk/Factor-Analysis.git
 cd Factor-Analysis
 ```
+
+All packaging metadata, runtime dependencies, and optional development dependencies are managed solely in [`pyproject.toml`](pyproject.toml). Requires **Python 3.10+**.
 
 Set up a local environment with **one** of the following:
 
