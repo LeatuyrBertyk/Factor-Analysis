@@ -154,4 +154,4 @@ This repository was created as a learning project focused on understanding the o
 
 ## License
 
-MIT License.
+Released under the [MIT License](LICENSE).
