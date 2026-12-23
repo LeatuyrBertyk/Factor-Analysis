@@ -65,7 +65,7 @@ pip install -e ".[dev]"
 
 </details>
 
-## Quickstart
+## Quick usage
 
 ```python
 from factor_analysis import (
