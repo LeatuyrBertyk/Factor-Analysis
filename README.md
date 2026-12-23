@@ -1,6 +1,6 @@
 # Expectation-Maximization in Factor Analysis
 
-> A self mathematical report and Python implementation of the classical **Orthogonal Factor Model**, featuring Maximum Likelihood Estimation (MLE) via the Expectation-Maximization (EM) algorithm, Principal Component factor extraction, Kaiser-normalized Varimax rotation, Thomson and Bartlett factor scoring, and statistical diagnostics.
+> A self-contained mathematical report and Python implementation of the classical **Orthogonal Factor Model**, featuring Maximum Likelihood Estimation (MLE) via the Expectation-Maximization (EM) algorithm, Principal Component factor extraction, Kaiser-normalized Varimax rotation, Thomson and Bartlett factor scoring, and statistical diagnostics.
 
 The full theoretical treatment, including explicit derivations of the E-step posterior moments, M-step closed-form matrix calculus updates, and monotonic ascent proof, is provided in the [Technical Report (PDF)](docs/factor-analysis-em-report.pdf) and [Markdown source](docs/factor-analysis-em-report.md).
 
@@ -21,17 +21,45 @@ The diagram below summarizes the core estimation flow (left) and separates optio
 
 ## Installation
 
-Requires Python 3.10 or newer. Install the package in editable mode from the repository root:
+Requires Python 3.10 or newer. Clone the repository and set up a local environment with **one** of the following:
 
 ```bash
-pip install -e .
+git clone https://github.com/LeatuyrBertyk/Factor-Analysis.git
+cd Factor-Analysis
 ```
 
-To include optional development and verification tools (`pytest`, `ruff`, `scikit-learn`):
+<details open>
+<summary><b>pip / venv (Recommended)</b></summary>
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"           # Use `pip install -e .` for runtime only
+```
+
+</details>
+
+<details>
+<summary><b>uv</b></summary>
+
+```bash
+uv venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+uv pip install -e ".[dev]"
+```
+
+</details>
+
+<details>
+<summary><b>Conda</b></summary>
+
+```bash
+conda create -n factor-analysis python=3.11 -y
+conda activate factor-analysis
 pip install -e ".[dev]"
 ```
+
+</details>
 
 ## Quickstart
 
@@ -68,12 +96,14 @@ scores = model.transform(X, method="regression", loadings=rotated.loadings)
 
 ## Reproducing data and experiments
 
-Regenerate the synthetic CSV dataset, `n = 600` observations across `9` academic indicators driven by `3` latent factors: Quantitative, Verbal, and Spatial reasoning, and run the full empirical analysis pipeline:
+With your environment activated, regenerate the synthetic CSV dataset (`n = 600` observations across `9` academic indicators driven by `3` latent factors: Quantitative, Verbal, and Spatial reasoning) and run the full empirical analysis pipeline:
 
 ```bash
-PYTHONPATH=src python3 scripts/generate_dataset.py
-PYTHONPATH=src python3 scripts/run_analysis.py
+python scripts/generate_dataset.py
+python scripts/run_analysis.py
 ```
+
+If running without editable installation, prefix the commands with `PYTHONPATH=src`.
 
 ### Benchmark summary $n = 600, p = 9, m_{\text{true}} = 3$
 
@@ -98,21 +128,16 @@ Principal Component extraction leaves $7.3\times$ larger off-diagonal correlatio
 
 ## Testing and quality assurance
 
-Run the full suite of 19 unit and mathematical property tests, including verifying Woodbury equivalence, monotonic log-likelihood ascent, first-order MLE stationarity, scale equivariance, parity with `scikit-learn`, Varimax orthogonality, Bartlett conditional unbiasedness, and LRT calibration:
+Run the full suite of 19 unit and mathematical property tests (verifying Woodbury equivalence, monotonic log-likelihood ascent, first-order MLE stationarity, scale equivariance, parity with `scikit-learn`, Varimax orthogonality, Bartlett conditional unbiasedness, and LRT calibration):
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 ```
 
-If `pytest` is installed:
+If installed with `.[dev]`:
 
 ```bash
 pytest -v
-```
-
-Run static linting with `ruff`:
-
-```bash
 ruff check src scripts tests
 ```
 
